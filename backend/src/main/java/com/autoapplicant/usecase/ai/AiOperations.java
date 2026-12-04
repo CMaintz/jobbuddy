@@ -25,6 +25,7 @@ public final class AiOperations {
     public static final String SKILL_EVIDENCE = "SKILL_EVIDENCE";
     public static final String ADJACENT_SKILLS = "ADJACENT_SKILLS";
     public static final String WRITING_PROFILE = "WRITING_PROFILE";
+    public static final String RESUME_STYLE = "RESUME_STYLE";
 
     private AiOperations() {}
 }

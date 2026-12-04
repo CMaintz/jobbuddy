@@ -414,6 +414,30 @@
       "applyHint": "Applying replaces the draft's content with the regenerated version. Layout & styling are kept.",
       "genFailed": "Generation failed. Check your CV and try again."
     },
+    "aiStyle": {
+      "title": "Design",
+      "placeholder": "e.g. tighter, less colour, experience before education",
+      "prompt": {
+        "tighter": "Tighter",
+        "lessColour": "Less colour",
+        "calmer": "Calmer and more classic",
+        "serif": "A serif font"
+      },
+      "proposeCta": "Preview design change",
+      "working": "Working...",
+      "fit1": "Fit to 1 page",
+      "fit2": "Fit to 2 pages",
+      "hint": "Changes only colours, fonts, spacing and section order. The text stays as it is.",
+      "previewing": "The preview shows the proposed design. Nothing is saved until you accept it.",
+      "accept": "Accept",
+      "discard": "Discard",
+      "undo": "Undo design change",
+      "noSetting": "None of the design settings can do that. Try colours, fonts, spacing or section order.",
+      "invalid": "That didn't turn into a design change the builder can make. Try other words.",
+      "failed": "The design change failed. Try again.",
+      "fitAlready": "It already fits. Nothing to tighten.",
+      "fitTooLong": "Spacing and text size alone can't fit it: at their tightest it is still {{pages}} pages. Shorten the content to get it down."
+    },
     "settings": {
       "themeColor": "Theme Color",
       "fontFamily": "Font Family",
@@ -1889,6 +1913,7 @@
         "SKILL_GAP": "Skill gap reports",
         "SKILL_EVIDENCE": "Skill evidence",
         "WRITING_PROFILE": "Writing style analysis",
+        "RESUME_STYLE": "CV design changes",
         "GENERATION": "Other"
       }
     },

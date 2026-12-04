@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.autoapplicant.domain.document.design.ResumeDesign;
 import com.autoapplicant.domain.document.design.ResumeDesigns;
+import com.autoapplicant.domain.document.design.ResumeStyleRules;
 import java.io.IOException;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -39,6 +41,13 @@ class TypstFontsRenderTest {
         byte[] pdf = TypstFixtures.adapter().renderPdf(withFont(picked)).bytes();
 
         assertThat(TypstFixtures.fontsOnFirstPage(pdf)).anyMatch(font -> font.endsWith("+" + boldItalicFace));
+    }
+
+    /** Bug caught: a style request may set a font the bundle lacks, and the CV prints in the default. */
+    @Test
+    void everyFontAStylePatchMaySetIsBundled() {
+        assertThat(ResumeStyleRules.OFFERED_FONTS)
+                .allSatisfy(font -> assertThat(TypstFonts.bundled(font, null)).as(font).isNotNull());
     }
 
     /**

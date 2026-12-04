@@ -200,4 +200,73 @@ describe('ResumeStateService', () => {
 
     expect(state.settings().fontFamily).toBe('Lora');
   });
+
+  describe('style proposals', () => {
+    // Bug caught: the proposal is written into the settings for the preview, so an unrelated edit
+    // autosaves a design she never accepted.
+    it('previews a pending proposal but never autosaves it', () => {
+      vi.useFakeTimers();
+      setup();
+      state.proposeStyle({ themeColor: '#aa0000', sectionSpacing: 10 });
+      editAndWait();
+
+      expect(state.previewSettings().themeColor).toBe('#aa0000');
+      expect(draftApi.saveDraft).toHaveBeenCalledTimes(1);
+      const [, body] = draftApi.saveDraft.mock.lastCall!;
+      expect(body.settings?.themeColor).toBe(INITIAL_SETTINGS.themeColor);
+      expect(body.settings?.sectionSpacing).toBe(INITIAL_SETTINGS.sectionSpacing);
+    });
+
+    // Bug caught: undo restores only the keys the proposal named, or restores nothing.
+    it('saves an accepted proposal, and undo puts the earlier settings back', () => {
+      vi.useFakeTimers();
+      setup();
+      state.updateSettings({ sectionSpacing: 30, lineSpacing: 1.8 });
+      const before = state.settings();
+      state.proposeStyle({ sectionSpacing: 12, lineSpacing: 1.2, fontSize: 'sm' });
+      state.acceptStyleProposal();
+      TestBed.tick();
+      vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+
+      expect(draftApi.saveDraft.mock.lastCall![1].settings?.sectionSpacing).toBe(12);
+
+      state.undoStyle();
+      TestBed.tick();
+      vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+
+      expect(state.settings()).toEqual(before);
+      expect(draftApi.saveDraft.mock.lastCall![1].settings).toEqual(before);
+      expect(state.canUndoStyle()).toBe(false);
+    });
+
+    // Bug caught: a proposal or undo holds whole columns from before a hand edit, so accepting or
+    // undoing afterwards silently brings back a section she just hid.
+    it('ends a pending proposal and the undo when she edits the settings by hand', () => {
+      setup();
+      const hidden = state.settings().rightColumn.map((c) => (c.id === 'languages' ? { ...c, visible: false } : c));
+      state.proposeStyle({ themeColor: '#aa0000' });
+      state.acceptStyleProposal();
+      state.proposeStyle({ leftColumn: [...state.settings().leftColumn].reverse() });
+      state.updateLayoutColumn('rightColumn', hidden);
+
+      expect(state.styleProposal()).toBeNull();
+      expect(state.canUndoStyle()).toBe(false);
+      state.undoStyle();
+      expect(state.settings().rightColumn).toEqual(hidden);
+    });
+
+    // Bug caught: the state outlives the draft, so draft A's proposal or undo lands on draft B.
+    it('forgets a proposal and its undo when another draft opens', () => {
+      setup();
+      state.proposeStyle({ themeColor: '#aa0000' });
+      state.acceptStyleProposal();
+      state.proposeStyle({ sectionSpacing: 10 });
+      draftApi.getDraft.mockReturnValue(of({ id: 'd2', jobId: null } as unknown as ResumeDraft));
+      state.loadDraft('d2').subscribe();
+
+      expect(state.canUndoStyle()).toBe(false);
+      expect(state.styleProposal()).toBeNull();
+      expect(state.previewSettings()).toEqual(state.settings());
+    });
+  });
 });

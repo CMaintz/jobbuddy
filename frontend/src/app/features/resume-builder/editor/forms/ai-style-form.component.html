@@ -1,0 +1,47 @@
+<div class="flex flex-col gap-2.5 pt-3.5 border-t border-jb-border">
+  <div class="text-2xs text-jb-text-dim uppercase tracking-widest">{{ 'resumeBuilder.aiStyle.title' | translate }}</div>
+
+  @if (state.styleProposal()) {
+    <div class="card p-3 bg-jb-surface-2 flex flex-col gap-2">
+      <div class="text-xs text-jb-text-mid">{{ 'resumeBuilder.aiStyle.previewing' | translate }}</div>
+      <div class="flex gap-2 justify-end">
+        <button type="button" class="btn btn-sm" (click)="discard()">{{ 'resumeBuilder.aiStyle.discard' | translate }}</button>
+        <button type="button" class="btn btn-sm btn-primary" (click)="accept()">{{ 'resumeBuilder.aiStyle.accept' | translate }}</button>
+      </div>
+    </div>
+  }
+
+  <div class="flex flex-wrap gap-1.5">
+    @for (prompt of stylePrompts; track prompt) {
+      <button type="button" (click)="addPrompt(prompt)"
+        class="px-2.5 py-[6px] bg-jb-surface-2 border border-jb-border rounded-md text-jb-text-mid text-xs cursor-pointer">
+        + {{ prompt | translate }}
+      </button>
+    }
+  </div>
+  <textarea rows="2" class="input" style="resize:vertical;" maxlength="500"
+    [ngModel]="request()" (ngModelChange)="request.set($event)"
+    [placeholder]="'resumeBuilder.aiStyle.placeholder' | translate"></textarea>
+  <jb-button block [disabled]="busy() || !request().trim()" (clicked)="proposeStyle()">
+    {{ (busy() ? 'resumeBuilder.aiStyle.working' : 'resumeBuilder.aiStyle.proposeCta') | translate }}
+  </jb-button>
+
+  <div class="flex gap-2">
+    @for (pages of fitTargets; track pages) {
+      <button type="button" class="btn btn-sm flex-1" [disabled]="busy()" (click)="fit(pages)">
+        {{ 'resumeBuilder.aiStyle.fit' + pages | translate }}
+      </button>
+    }
+  </div>
+  <div class="text-xs text-jb-text-dim">{{ 'resumeBuilder.aiStyle.hint' | translate }}</div>
+
+  @if (notice(); as n) {
+    <div class="text-xs" [class.text-jb-danger]="n.error" [class.text-jb-text-mid]="!n.error">
+      {{ n.key | translate:n.params }}
+    </div>
+  }
+
+  @if (state.canUndoStyle() && !state.styleProposal()) {
+    <button type="button" class="btn btn-sm self-start" (click)="undo()">{{ 'resumeBuilder.aiStyle.undo' | translate }}</button>
+  }
+</div>

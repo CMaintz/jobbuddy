@@ -48,6 +48,13 @@ public record ResumeDesign(
         Map<String, SectionStyle> sectionStyles,
         Map<String, Object> layoutSpec) {
 
+    /** This design with another theme; everything else is kept. */
+    public ResumeDesign withTheme(Theme newTheme) {
+        return new ResumeDesign(layout, pageSize, newTheme, photo, showSkillLevel, labels, person, summary,
+                experience, education, projects, skillGroups, languages, certifications, strengths, socials,
+                customSections, mainOrder, sideOrder, hidden, sectionStyles, layoutSpec);
+    }
+
     /**
      * @param scale text size multiplier (1 = the layout's default)
      * @param lineSpacing unitless line height, e.g. 1.5
