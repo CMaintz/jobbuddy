@@ -102,7 +102,7 @@ class TypstResumeRenderTest {
         ResumeDesign noHeadings = new ResumeDesign(d.layout(), d.pageSize(), d.theme(), d.photo(), d.showSkillLevel(),
                 Map.of(), d.person(), d.summary(), d.experience(), d.education(), d.projects(), d.skillGroups(),
                 d.languages(), d.certifications(), d.strengths(), d.socials(), d.customSections(), d.mainOrder(),
-                d.sideOrder(), d.hidden(), d.sectionStyles());
+                d.sideOrder(), d.hidden(), d.sectionStyles(), null);
 
         assertThat(flowed(TypstFixtures.text(TypstFixtures.adapter().renderPdf(noHeadings).bytes()))).contains(NAME, ROLE);
     }
@@ -157,7 +157,7 @@ class TypstResumeRenderTest {
         return new ResumeDesign(d.layout(), d.pageSize(), d.theme(), d.photo(), d.showSkillLevel(), d.labels(),
                 d.person(), summary, d.experience(), d.education(), d.projects(), d.skillGroups(), d.languages(),
                 d.certifications(), d.strengths(), d.socials(), d.customSections(), d.mainOrder(), d.sideOrder(),
-                d.hidden(), d.sectionStyles());
+                d.hidden(), d.sectionStyles(), null);
     }
 
     private static StructuredDocument letter(String templateId) {

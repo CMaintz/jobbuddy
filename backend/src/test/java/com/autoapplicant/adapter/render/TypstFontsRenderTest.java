@@ -65,6 +65,6 @@ class TypstFontsRenderTest {
                 new ResumeDesign.Theme(t.color(), t.textColor(), font, t.scale(), t.lineSpacing(), t.sectionSpacing()),
                 d.photo(), d.showSkillLevel(), d.labels(), d.person(), EMPHASIS, d.experience(), d.education(),
                 d.projects(), d.skillGroups(), d.languages(), d.certifications(), d.strengths(), d.socials(),
-                d.customSections(), d.mainOrder(), d.sideOrder(), d.hidden(), d.sectionStyles());
+                d.customSections(), d.mainOrder(), d.sideOrder(), d.hidden(), d.sectionStyles(), null);
     }
 }

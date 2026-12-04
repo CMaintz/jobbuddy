@@ -38,6 +38,14 @@ describe('toResumeDesign', () => {
     expect(d.hidden).toEqual(['summary']);
   });
 
+  it('sends the CV layout spec as the user saved it', () => {
+    // Bug: the mapper builds the design field by field and drops the spec, so the custom layout
+    // always prints its defaults whatever she chose.
+    const layoutSpec = { columns: 2 as const, side: { position: 'left' as const, fill: 'solid' as const } };
+
+    expect(design({}, { layoutSpec }).layoutSpec).toEqual(layoutSpec);
+  });
+
   it('sends the size setting as the multiplier the layouts scale by', () => {
     // Bug: the size keyword is sent as-is or mapped wrongly, so "large" text prints at default size.
     expect(design({}, { fontSize: 'lg' }).theme.scale).toBe(1.15);

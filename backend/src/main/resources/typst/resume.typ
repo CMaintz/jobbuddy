@@ -1,6 +1,6 @@
-// The resume builder's six layouts. The builder previews the SVG pages of this same compile,
-// so what the user sees is the PDF. All content arrives as data (sys.inputs.data names a JSON
-// file in the root), never as Typst source, so user text cannot inject markup. Colours, font
+// The resume builder's layouts: six fixed ones, and custom, which lays out a CV layout spec.
+// The builder previews the SVG pages of this same compile, so what the user sees is the PDF.
+// All content arrives as data (sys.inputs.data names a JSON file in the root), never as Typst source, so user text cannot inject markup. Colours, font
 // and sizes were validated by the backend before they were written there.
 //
 // Sizes are given in the builder's CSS pixels: an A4 page is 794px wide, so 1px = 0.75pt.
@@ -495,6 +495,122 @@
     }))
 }
 
+// custom: a CV layout described as data (doc.layoutSpec), which the backend has validated and
+// filled with defaults, so every key is present. One section renderer serves both columns, so a
+// spec can place any section on either side. A solid side column prints white on the accent.
+#let custom() = {
+  let spec = doc.layoutSpec
+  let hs = spec.headings
+  let solid = spec.columns == 2 and spec.side.fill == "solid"
+  // A long one-word heading in a narrow column at a large scale would run over the next column,
+  // and hyphenating it would split the word in the text layer, so it shrinks to fit instead.
+  let h2(t, k: 1, on-solid: false) = {
+    let fill = if on-solid { white } else if hs.accent { accent } else { ink }
+    let label(size) = text(size: size, weight: "bold", fill: fill, tracking: hs.tracking * 1em,
+      if hs.transform == "uppercase" { upper(t) } else { t })
+    block(sticky: true, below: px(8), width: 100%,
+      stroke: if hs.rule { (bottom: 0.75pt + fill) } else { none }, inset: if hs.rule { (bottom: px(3)) } else { 0pt },
+      layout(region => {
+        let size = fs(12.8 * spec.typography.headingScale, k: k)
+        let wide = measure(label(size)).width
+        label(if wide > region.width { size * (region.width / wide) } else { size })
+      }))
+  }
+  // Chips are light grey boxes, which white text on a solid column would vanish into.
+  let tags(skills, k, on-solid) = if on-solid and skills.len() > 0 { v(px(4)); muted(80, size: fs(12, k: k), skills.join(", ")) } else { chips(skills, k: k) }
+  let entry(e, k, on-solid) = block({
+    row(stack(spacing: px(2), text(size: fs(14, k: k), weight: "semibold", e.title),
+        muted(62, size: fs(12, k: k), e.subtitle + if present(e.location) { " · " + e.location } else { "" })),
+      muted(48, size: fs(12, k: k), dates(e)))
+    if e.description.len() > 0 { v(px(4)); muted(78, size: fs(12, k: k), rich(e.description)) }
+    tags(e.skills, k, on-solid)
+  })
+  let sec(id, on-solid) = {
+    let k = k-of(id)
+    let on = if on-solid { white } else { accent }
+    let off = if on-solid { white.transparentize(70%) } else { rgb("#d1d5db") }
+    let head(key) = h2(heading-text(key), k: k, on-solid: on-solid)
+    // A section colour picked for a white page would vanish on the solid accent.
+    let restyled(id, body) = styled(id, { set text(fill: white) if on-solid; body })
+    if id == "summary" and doc.summary.len() > 0 { restyled(id, { head("summary"); muted(92, size: fs(14, k: k), rich(doc.summary)) }) }
+    else if id == "experience" and doc.experience.len() > 0 { restyled(id, { head("experience"); stack(spacing: px(16), ..doc.experience.map(e => entry(e, k, on-solid))) }) }
+    else if id == "education" and doc.education.len() > 0 { restyled(id, { head("education"); stack(spacing: px(12), ..doc.education.map(e => entry(e, k, on-solid))) }) }
+    else if id == "projects" and doc.projects.len() > 0 { restyled(id, { head("projects"); stack(spacing: px(12), ..doc.projects.map(p => block({
+      row(text(size: fs(14, k: k), weight: "semibold", p.title), muted(48, size: fs(12, k: k), p.date))
+      if p.description.len() > 0 { v(px(4)); muted(78, size: fs(12, k: k), rich(p.description)) }
+      tags(p.skills, k, on-solid)
+    }))) }) }
+    else if id == "skills" and doc.skillGroups.len() > 0 { restyled(id, { head("skills"); skill-list(k, 92, 62, on, off) }) }
+    else if id == "languages" and doc.languages.len() > 0 { restyled(id, { head("languages"); stack(spacing: px(4), ..doc.languages.map(l => row(muted(92, size: fs(12, k: k), l.name), muted(48, size: fs(12, k: k), l.proficiency)))) }) }
+    else if id == "certifications" and doc.certifications.len() > 0 { restyled(id, { head("certifications"); stack(spacing: px(8), ..doc.certifications.map(c => stack(spacing: px(2),
+      muted(92, size: fs(12, k: k), weight: "medium", c.name),
+      ..if present(c.issuer) { (muted(48, size: fs(12, k: k), c.issuer),) } else { () },
+      ..if present(c.date) { (muted(48, size: fs(12, k: k), c.date),) } else { () }))) }) }
+    else if id == "strengths" and doc.strengths.len() > 0 { restyled(id, { head("strengths"); stack(spacing: px(8), ..doc.strengths.map(s => stack(spacing: px(2),
+      muted(92, size: fs(12, k: k), weight: "semibold")[#if spec.icons { strength-icon(s, on) } #s.title],
+      ..if present(s.description) { (muted(48, size: fs(12, k: k), s.description),) } else { () }))) }) }
+    else if id == "socials" and doc.socials.len() > 0 { restyled(id, { head("links"); stack(spacing: px(6), ..doc.socials.map(s => muted(78, size: fs(12, k: k))[#if spec.icons { social-icon(s, on) } #s.label])) }) }
+    else if id == "custom" and doc.custom.len() > 0 { custom-sections(t => h2(t, on-solid: on-solid)) }
+  }
+  let col(ids, on-solid) = {
+    // The spec's own order, not arrange(): its ranks come from the builder's column lists, so a
+    // section the spec moves to the other column would sort by its rank in the old one.
+    let blocks = ids.filter(id => id not in doc.hidden).map(id => sec(id, on-solid)).filter(b => b != none)
+    if spec.dividers.sections {
+      let rule = line(length: 100%, stroke: 0.75pt + if on-solid { white.transparentize(60%) } else { tone(20) })
+      stack(spacing: gap / 2, ..blocks.enumerate().map(((i, b)) => if i == 0 { (b,) } else { (rule, b) }).flatten())
+    } else { stack(spacing: gap, ..blocks) }
+  }
+
+  let band = spec.header.style == "band"
+  // Links placed as a section print there, not in the header as well.
+  let links-in-header = "socials" not in spec.sections.main and "socials" not in spec.sections.side
+  let contact-line(fill, icon-fill) = if spec.icons { contacts(fill, icon-fill, gap: 16, socials: links-in-header) } else {
+    let parts = ("email", "phone", "location").filter(c => present(person.at(c))).map(c => person.at(c))
+    if links-in-header { parts += doc.socials.map(s => s.label) }
+    if parts.len() > 0 { ink-text(fill, size: fs(12), parts.join(h(px(16)))) }
+  }
+  let identity = {
+    text(size: fs(30), weight: "bold", fill: if band { white } else { accent }, person.name)
+    if present(person.title) {
+      linebreak()
+      if band { text(size: fs(16), fill: white.transparentize(20%), person.title) } else { muted(62, size: fs(16), person.title) }
+    }
+    v(px(8))
+    if band { contact-line(white.transparentize(20%), white) } else { contact-line(62, accent) }
+  }
+  let ring = if band { 1.5pt + white.transparentize(70%) } else { none }
+  let header-body = if doc.photo.path == none or spec.header.photo == "none" { identity }
+    else if spec.header.photo == "left" { grid(columns: (auto, 1fr), column-gutter: px(24), align: horizon, photo(80, extra: ring), identity) }
+    else { grid(columns: (1fr, auto), column-gutter: px(24), align: horizon, identity, photo(80, extra: ring)) }
+
+  let two = spec.columns == 2
+  let w = spec.side.width * 1%
+  let side-left = spec.side.position == "left"
+  let side-fill = if spec.side.fill == "tint" { accent.transparentize(92%) } else if solid { accent } else { none }
+  let edge = if side-left { w } else { 100% - w }
+  // A top and bottom margin keeps a CV that runs onto a second page off the paper's edge there
+  // too; the header bleeds up into it, so page one still starts with the header at the top.
+  let edge-gap = px(24)
+  set page(margin: (top: edge-gap, bottom: edge-gap, x: 0pt))
+  // The header is filled white over the side colour and column rule, so they start below it.
+  set page(background: {
+    if side-fill != none { page-fill(side-fill, w, dx: if side-left { 0% } else { edge }) }
+    if spec.dividers.columns { place(top + left, dx: edge, line(start: (0pt, 0pt), end: (0pt, 100%), stroke: 0.75pt + tone(20))) }
+  }) if two
+  block(width: 100%, below: 0pt, inset: (x: px(32), top: px(8), bottom: px(20)), outset: (top: edge-gap),
+    fill: if band { accent } else { white }, stroke: if spec.header.style == "rule" { (bottom: 1.5pt + accent) } else { none },
+    styled("header", header-body))
+  let main-col = block(width: 100%, inset: (x: px(32), top: px(24), bottom: px(8)), col(spec.sections.main, false))
+  let side-col = block(width: 100%, inset: (x: px(24), top: px(24), bottom: px(8)), {
+    set text(fill: white) if solid
+    col(spec.sections.side, solid)
+  })
+  if not two { main-col }
+  else if side-left { grid(columns: (w, 1fr), side-col, main-col) }
+  else { grid(columns: (1fr, w), main-col, side-col) }
+}
+
 #let layouts = (classic: classic, modern: modern-1col, "modern-2col": modern-2col, minimal: minimal,
-  executive: executive, creative: creative)
+  executive: executive, creative: creative, custom: custom)
 #layouts.at(doc.layout, default: classic)()

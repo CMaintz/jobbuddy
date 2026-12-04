@@ -53,7 +53,8 @@ public final class ResumeDesigns {
                 List.of("summary", "experience", "education", "projects"),
                 List.of("skills", "languages", "certifications", "strengths", "socials"),
                 List.of(),
-                Map.of());
+                Map.of(),
+                null);
     }
 
     /** {@code base} with its summary, photo, icons and section styles replaced; the rest is kept. */
@@ -65,12 +66,22 @@ public final class ResumeDesigns {
                 d.certifications(),
                 List.of(new ResumeDesign.Strength("Overblik", "Holder styr på mange bolde.", strengthIcon)),
                 List.of(new ResumeDesign.Social("linkedin.com/in/mette", socialIcon)),
-                d.customSections(), d.mainOrder(), d.sideOrder(), d.hidden(), sectionStyles);
+                d.customSections(), d.mainOrder(), d.sideOrder(), d.hidden(), sectionStyles,
+                d.layoutSpec());
+    }
+
+    /** {@code base} on the custom CV layout described by {@code spec}; the rest is kept. */
+    public static ResumeDesign withLayoutSpec(ResumeDesign base, Map<String, Object> spec) {
+        ResumeDesign d = base;
+        return new ResumeDesign("custom", d.pageSize(), d.theme(), d.photo(), d.showSkillLevel(), d.labels(),
+                d.person(), d.summary(), d.experience(), d.education(), d.projects(), d.skillGroups(), d.languages(),
+                d.certifications(), d.strengths(), d.socials(), d.customSections(), d.mainOrder(), d.sideOrder(),
+                d.hidden(), d.sectionStyles(), spec);
     }
 
     public static ResumeDesign empty() {
         return new ResumeDesign("classic", "A4", null, null, false, Map.of(), null, null, List.of(), List.of(),
                 List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                List.of(), Map.of());
+                List.of(), Map.of(), null);
     }
 }

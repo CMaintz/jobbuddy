@@ -35,6 +35,35 @@ export interface ResumeDesign {
   sectionStyles: Record<string, {
     font?: string; bold?: boolean; italic?: boolean; color?: string; scale?: number;
   }>;
+  /** The CV layout as data; only read when `layout` is `custom`. */
+  layoutSpec?: CvLayoutSpec;
+}
+
+/** Section ids a CV layout spec can place in a column. */
+type CvLayoutSectionId =
+  | 'summary' | 'experience' | 'education' | 'projects' | 'skills' | 'languages' | 'certifications'
+  | 'strengths' | 'socials' | 'custom';
+
+/**
+ * A CV layout described as data, mirroring the backend's closed vocabulary (`CvLayoutSpec`).
+ * Every key is optional and defaults there. The backend refuses an unknown key or an
+ * out-of-range value outright, so the export fails with a 400 rather than printing a guess.
+ */
+export interface CvLayoutSpec {
+  columns?: 1 | 2;
+  /** `width` is the side column's share of the page in percent, 25 to 40. */
+  side?: { width?: number; position?: 'left' | 'right'; fill?: 'none' | 'tint' | 'solid' };
+  header?: { style?: 'plain' | 'rule' | 'band'; photo?: 'left' | 'right' | 'none' };
+  /** Each id at most once; a one-column spec has no side sections. */
+  sections?: { main?: CvLayoutSectionId[]; side?: CvLayoutSectionId[] };
+  /** `tracking` is letter-spacing in em, 0 to 0.1: wider breaks PDF text extraction. */
+  headings?: { transform?: 'uppercase' | 'none'; rule?: boolean; accent?: boolean; tracking?: number };
+  /** `scale` 0.85 to 1.2 on top of the theme's; `headingScale` 0.8 to 1.5. */
+  typography?: { scale?: number; headingScale?: number };
+  /** `#rrggbb` colours that replace the theme's accent and text colour. */
+  palette?: { accent?: string; text?: string };
+  dividers?: { sections?: boolean; columns?: boolean };
+  icons?: boolean;
 }
 
 /**
