@@ -17,6 +17,69 @@
         </div>
       </div>
 
+      <!-- Saved CV layouts -->
+      @if (savedLayouts().length > 0 || isCustom) {
+        <div>
+          <label class="label">{{ 'resumeBuilder.layout.saved.title' | translate }}</label>
+          <div class="grid grid-cols-2 gap-2">
+            @if (isUnsavedCustom) {
+              <div class="rb-tpl-card active flex flex-col gap-1.5">
+                @if (settings.layoutSpec) {
+                  <app-cv-layout-sketch class="w-14" [spec]="settings.layoutSpec" [themeColor]="settings.themeColor" />
+                }
+                <p class="text-sm font-semibold text-jb-text">{{ 'resumeBuilder.layout.saved.current' | translate }}</p>
+                @if (naming()) {
+                  <input #nameInput class="input text-xs" maxlength="80"
+                    [placeholder]="'resumeBuilder.layout.saved.namePlaceholder' | translate"
+                    (keydown.enter)="saveCurrent(nameInput.value)" (keydown.escape)="naming.set(false)" />
+                  <button class="rb-toggle text-xs" [disabled]="saving()" (click)="saveCurrent(nameInput.value)">
+                    {{ 'resumeBuilder.layout.saved.save' | translate }}
+                  </button>
+                } @else {
+                  <button class="rb-toggle text-xs" (click)="naming.set(true)">
+                    {{ 'resumeBuilder.layout.saved.saveAs' | translate }}
+                  </button>
+                }
+              </div>
+            }
+            @for (layout of savedLayouts(); track layout.id) {
+              <div class="rb-tpl-card flex flex-col gap-1.5" [class.active]="isSavedActive(layout)"
+                [class.opacity-60]="!layout.usable">
+                @if (renamingId() === layout.id) {
+                  <input #nameInput class="input text-xs" maxlength="80" [value]="layout.name"
+                    [attr.aria-label]="'resumeBuilder.layout.saved.rename' | translate"
+                    (keydown.enter)="rename(layout, nameInput.value)" (keydown.escape)="cancelRename()"
+                    (blur)="rename(layout, nameInput.value)" />
+                } @else {
+                  <button class="flex flex-col gap-1.5 text-left bg-transparent border-none p-0 cursor-pointer
+                    disabled:cursor-not-allowed" [disabled]="!layout.usable" (click)="pickSaved(layout)">
+                    @if (layout.spec) {
+                      <app-cv-layout-sketch class="w-14" [spec]="layout.spec" [themeColor]="settings.themeColor" />
+                    }
+                    <span class="text-sm font-semibold text-jb-text break-words">{{ layout.name }}</span>
+                    @if (!layout.usable) {
+                      <span class="text-2xs text-jb-text-faint">
+                        {{ 'resumeBuilder.layout.saved.unusable' | translate }}
+                      </span>
+                    }
+                  </button>
+                }
+                <div class="flex gap-2">
+                  <button class="text-2xs text-jb-text-dim bg-transparent border-none cursor-pointer p-0"
+                    (click)="renamingId.set(layout.id)">{{ 'resumeBuilder.layout.saved.rename' | translate }}</button>
+                  <button class="text-2xs text-jb-text-dim bg-transparent border-none cursor-pointer p-0"
+                    (click)="deleteSaved(layout)">{{ 'resumeBuilder.layout.saved.delete' | translate }}</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (isCustom) {
+        <p class="text-2xs text-jb-text-dim -mb-2">{{ 'resumeBuilder.layout.saved.orderHint' | translate }}</p>
+      }
+
       <!-- Left column sections -->
       <div>
         <label class="label">{{ 'resumeBuilder.layout.mainSections' | translate }}</label>
