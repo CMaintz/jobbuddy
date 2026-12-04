@@ -6,7 +6,6 @@ import com.autoapplicant.domain.job.Job;
 import com.autoapplicant.port.in.application.GetApplicationsUseCase;
 import com.autoapplicant.port.in.job.GetJobByIdUseCase;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,6 +19,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Her coming deadlines and interviews, soonest first. A deadline is her own date for the

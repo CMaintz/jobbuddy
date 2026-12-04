@@ -7,14 +7,14 @@ import com.autoapplicant.domain.document.structured.StructuredDocument;
 import com.autoapplicant.domain.document.structured.StructuredDocumentItem;
 import com.autoapplicant.domain.document.structured.StructuredDocumentSection;
 import com.autoapplicant.port.out.document.GeneratedDocumentRepositoryPort;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Saves a structured document as a generated-document row: its plain text for search and
@@ -89,7 +89,7 @@ public class GeneratedDocumentWriter {
         }
         try {
             return objectMapper.readValue(row.structuredContent(), StructuredDocument.class);
-        } catch (JsonProcessingException unreadable) {
+        } catch (JacksonException unreadable) {
             return null;
         }
     }
@@ -139,7 +139,7 @@ public class GeneratedDocumentWriter {
         try {
             JsonNode review = objectMapper.readTree(existing.structuredContent()).path("letterReview");
             return review.isObject() ? objectMapper.treeToValue(review, LetterReview.class).checkedAgainst(body) : null;
-        } catch (JsonProcessingException unreadable) {
+        } catch (JacksonException unreadable) {
             return null;
         }
     }
@@ -213,7 +213,7 @@ public class GeneratedDocumentWriter {
     private String structuredJson(StructuredDocument document) {
         try {
             return objectMapper.writeValueAsString(document);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to serialize structured document", e);
         }
     }

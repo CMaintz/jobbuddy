@@ -1,13 +1,13 @@
 package com.autoapplicant.usecase.skills;
 
-import com.fasterxml.jackson.core.JacksonException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Reads the suggestions out of an {@link AdjacentSkillPrompt} reply. */
 final class AdjacentSkillReply {
@@ -52,8 +52,8 @@ final class AdjacentSkillReply {
     private static List<Suggestion> suggestions(JsonNode entries) {
         List<Suggestion> out = new ArrayList<>();
         entries.forEach(entry -> {
-            String skill = entry.path("skill").asText("").strip();
-            String because = entry.path("because").asText("").strip();
+            String skill = entry.path("skill").asString("").strip();
+            String because = entry.path("because").asString("").strip();
             if (!skill.isEmpty() && skill.length() <= MAX_SKILL && !because.isEmpty()) {
                 out.add(new Suggestion(skill, because));
             }

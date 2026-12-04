@@ -18,6 +18,13 @@ spring:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: false
+  jackson:
+    deserialization:
+      # Jackson 3 turns both of these on. Clients leave primitive fields such as a language's
+      # displayOrder out and get 0, and model replies often carry prose or a closing code fence
+      # after the JSON, which the parsers read past.
+      fail-on-null-for-primitives: false
+      fail-on-trailing-tokens: false
 
 server:
   port: 8080

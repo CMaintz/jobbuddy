@@ -1,14 +1,14 @@
 package com.autoapplicant.usecase.job;
 
 import com.autoapplicant.domain.job.Job;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Reads a batch answer ({@code {"postings": [{"id": "P1", ...}, ...]}}) back into one enrichment
@@ -77,7 +77,7 @@ final class BatchAnswer {
                 }
             }
             return items;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return List.of();
         }
     }
@@ -85,7 +85,7 @@ final class BatchAnswer {
     private Job parse(Job job, Map<String, Object> item) {
         try {
             return parser.applyEnrichment(job, json.writeValueAsString(item));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return job;
         }
     }

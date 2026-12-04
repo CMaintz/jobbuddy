@@ -5,13 +5,13 @@ import com.autoapplicant.domain.document.structured.LetterGateResult;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Rewrites a letter the gate failed, from the gate's quotes. It sees the letter, the needs and
@@ -79,7 +79,7 @@ public class LetterRewriter {
                 throw new IllegalStateException("The rewrite holds no letter");
             }
             return parsed.body().strip();
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("The rewrite could not be read", e);
         }
     }

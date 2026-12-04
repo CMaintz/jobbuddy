@@ -61,9 +61,8 @@ public class CrawlerCliRunner implements OneShotCommand {
 
     @Override
     public void run(ApplicationArguments args) {
-        String source = args.containsOption("crawler.source")
-                ? args.getOptionValues("crawler.source").get(0)
-                : null;
+        List<String> sources = args.getOptionValues("crawler.source");
+        String source = sources == null ? null : sources.get(0);
         boolean force = args.containsOption("crawler.force");
         Integer probeRunsPerDay = probeRunsPerDay(args);
 

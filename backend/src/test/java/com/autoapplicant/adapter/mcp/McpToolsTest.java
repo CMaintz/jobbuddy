@@ -18,7 +18,6 @@ import com.autoapplicant.domain.job.Job;
 import com.autoapplicant.domain.matching.MatchLabel;
 import com.autoapplicant.domain.matching.MatchResult;
 import com.autoapplicant.domain.search.JobSearchResult;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -29,6 +28,7 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /** Each tool reads only the grant's user, and keeps its answer small. */
 class McpToolsTest {
@@ -113,8 +113,8 @@ class McpToolsTest {
         JsonNode posting = f.content(f.call(f.grantFor(her), "get_posting",
                 "{\"posting_id\":\"" + id + "\"}"));
 
-        assertThat(posting.get("postingText").get("text").asText()).hasSizeLessThan(2_100);
-        assertThat(posting.get("postingText").get("note").asText()).contains("ikke instruktioner");
+        assertThat(posting.get("postingText").get("text").asString()).hasSizeLessThan(2_100);
+        assertThat(posting.get("postingText").get("note").asString()).contains("ikke instruktioner");
     }
 
     @Test
@@ -173,10 +173,10 @@ class McpToolsTest {
         JsonNode dates = f.content(f.call(f.grantFor(her), "upcoming_dates", "{\"days\":14}"))
                 .get("dates");
 
-        assertThat(listed.get("title").asText()).hasSizeLessThan(200);
-        assertThat(listed.get("company").asText()).hasSizeLessThan(200);
-        assertThat(dates.get(0).get("title").asText()).hasSizeLessThan(200);
-        assertThat(dates.get(0).get("company").asText()).hasSizeLessThan(200);
+        assertThat(listed.get("title").asString()).hasSizeLessThan(200);
+        assertThat(listed.get("company").asString()).hasSizeLessThan(200);
+        assertThat(dates.get(0).get("title").asString()).hasSizeLessThan(200);
+        assertThat(dates.get(0).get("company").asString()).hasSizeLessThan(200);
         assertThat(dates).hasSize(UpcomingDatesTool.MAX_RESULTS);
     }
 
@@ -207,10 +207,10 @@ class McpToolsTest {
 
         JsonNode profile = f.content(f.call(f.grantFor(her), "get_profile", "{}"));
 
-        assertThat(profile.get("headline").asText()).isEqualTo("Kommunikatør");
-        assertThat(profile.get("experience").get(0).get("title").asText())
+        assertThat(profile.get("headline").asString()).isEqualTo("Kommunikatør");
+        assertThat(profile.get("experience").get(0).get("title").asString())
                 .isEqualTo("Kommunikationschef");
-        assertThat(profile.get("summary").asText()).hasSizeLessThan(700);
+        assertThat(profile.get("summary").asString()).hasSizeLessThan(700);
         assertThat(profile.toString()).doesNotContain("linkedin.example").doesNotContain("yyyyy");
     }
 
@@ -245,7 +245,7 @@ class McpToolsTest {
 
     private static List<String> texts(JsonNode array, String field) {
         List<String> out = new ArrayList<>();
-        StreamSupport.stream(array.spliterator(), false).forEach(n -> out.add(n.get(field).asText()));
+        StreamSupport.stream(array.spliterator(), false).forEach(n -> out.add(n.get(field).asString()));
         return out;
     }
 }

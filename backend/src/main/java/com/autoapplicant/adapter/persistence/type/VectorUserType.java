@@ -1,18 +1,17 @@
 package com.autoapplicant.adapter.persistence.type;
 
 import com.pgvector.PGvector;
-import org.hibernate.engine.spi.SharedSessionContractImplementor;
-import org.hibernate.usertype.UserType;
-
 import java.io.Serializable;
 import java.sql.*;
 import java.util.Arrays;
+import org.hibernate.type.descriptor.WrapperOptions;
+import org.hibernate.usertype.UserType;
 
 /**
  * Hibernate UserType that maps float[] to PostgreSQL's pgvector column type.
  *
- * @JdbcTypeCode(SqlTypes.VECTOR) on float[] doesn't properly wire up pgvector
- * serialization on Spring Boot 3.2 / Hibernate 6.4 without additional setup.
+ * @JdbcTypeCode(SqlTypes.VECTOR) on float[] needs Hibernate's separate
+ * hibernate-vector module to bind a pgvector column, which this build doesn't pull in.
  * This type explicitly uses PGvector (a PGobject subclass) to set the value,
  * which the PostgreSQL JDBC driver knows how to bind to a vector column.
  */
@@ -39,9 +38,8 @@ public class VectorUserType implements UserType<float[]> {
     }
 
     @Override
-    public float[] nullSafeGet(ResultSet rs, int position,
-                               SharedSessionContractImplementor session,
-                               Object owner) throws SQLException {
+    public float[] nullSafeGet(ResultSet rs, int position, WrapperOptions options)
+            throws SQLException {
         Object obj = rs.getObject(position);
         if (obj == null) return null;
         if (obj instanceof PGvector pv) return pv.toArray();
@@ -55,7 +53,7 @@ public class VectorUserType implements UserType<float[]> {
 
     @Override
     public void nullSafeSet(PreparedStatement st, float[] value, int index,
-                            SharedSessionContractImplementor session) throws SQLException {
+                            WrapperOptions options) throws SQLException {
         if (value == null) {
             st.setNull(index, Types.OTHER);
         } else {

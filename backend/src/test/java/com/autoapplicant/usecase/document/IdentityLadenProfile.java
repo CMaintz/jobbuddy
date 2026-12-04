@@ -22,12 +22,12 @@ import com.autoapplicant.port.out.user.ProfileStrengthRepositoryPort;
 import com.autoapplicant.port.out.user.ProjectRepositoryPort;
 import com.autoapplicant.port.out.user.SpokenLanguageRepositoryPort;
 import com.autoapplicant.port.out.user.WorkExperienceRepositoryPort;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * A user whose profile carries every identity-bearing value we store: name, both emails, phone,

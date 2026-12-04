@@ -18,9 +18,6 @@ import com.autoapplicant.port.in.job.SearchJobsUseCase;
 import com.autoapplicant.port.in.job.SemanticSearchJobsUseCase;
 import com.autoapplicant.port.in.user.GetAiCareerProfileUseCase;
 import com.autoapplicant.port.out.chat.ChatToolsPort.Offers;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -29,6 +26,9 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** The MCP server with every tool, over mocked read and propose use cases. */
 final class McpFixture {
@@ -75,7 +75,7 @@ final class McpFixture {
 
     /** The JSON text the tool answered with, parsed. */
     JsonNode content(JsonNode result) throws Exception {
-        return json.readTree(result.get("content").get(0).get("text").asText());
+        return json.readTree(result.get("content").get(0).get("text").asString());
     }
 
     JsonNode rpc(McpGrant grant, String method, String paramsJson) throws Exception {

@@ -11,9 +11,9 @@ plugins {
 // config/spotbugs/exclude.xml carries the two accepted noise categories (EI/EI2
 // mutable-exposure on JPA/records, and prompt-string \n); individual false
 // positives are suppressed at the method with @SuppressFBWarnings + justification.
-// Every other (real) finding fails the build. Runs only because commons-lang3 is
-// overridden to 3.18.0 above — SpotBugs needs org.apache.commons.lang3.Strings,
-// which Spring's managed 3.17.0 lacked.
+// Every other (real) finding fails the build. SpotBugs needs
+// org.apache.commons.lang3.Strings (commons-lang3 3.18+), which the Boot-managed
+// version provides.
 spotbugs {
     ignoreFailures.set(false)
     excludeFilter.set(file("config/spotbugs/exclude.xml"))
@@ -42,19 +42,10 @@ dependencyLocking {
     lockAllConfigurations()
 }
 
-// Security bumps: override Spring-managed transitive versions to clear known CVEs
-// surfaced by the osv-scanner audit. These are patch/minor bumps within the
-// versions Spring Boot 3.5 supports. commons-lang3 3.18.0 also unblocks SpotBugs
-// (it needs org.apache.commons.lang3.Strings). Re-check with `mise run backend:audit`.
-extra["tomcat.version"] = "10.1.59"        // GHSA-9xv2/gcx9/h3x4 (incl. 9.8); 10.1.58 was skipped
-extra["jackson-bom.version"] = "2.21.7"    // 2.21.7 clears GHSA-cxp5/wv8q (jackson-databind)
-extra["netty.version"] = "4.1.137.Final"   // 11 netty-codec/http/handler CVEs
-extra["log4j2.version"] = "2.25.5"         // GHSA-qv9r
-extra["postgresql.version"] = "42.7.12"    // GHSA-j92g
-extra["commons-lang3.version"] = "3.18.0"  // GHSA-j288 + unblocks SpotBugs
-extra["httpclient5.version"] = "5.6.3"     // GHSA-hjcp
-extra["httpcore5.version"] = "5.4.3"       // GHSA-hf6x/v3jc (7.5)
-extra["opentelemetry.version"] = "1.67.0"  // GHSA-rcgg, GHSA-ccrj
+// Security bump: override a Spring-managed transitive version to clear a known CVE surfaced by
+// the osv-scanner audit. Drop it once Spring Boot manages a fixed version. Re-check with
+// `mise run backend:audit`.
+extra["opentelemetry.version"] = "1.67.0" // GHSA-ccrj; Boot 4.1.3 manages 1.62.0
 
 java {
     toolchain {
@@ -63,7 +54,7 @@ java {
 }
 
 dependencies {
-    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.validation)
@@ -74,7 +65,7 @@ dependencies {
 
     // Database
     implementation(libs.postgresql)
-    implementation(libs.flyway.core)
+    implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.postgresql)
     implementation(libs.hypersistence.utils)
     implementation(libs.pgvector)
@@ -95,8 +86,9 @@ dependencies {
     implementation(libs.pdfbox)
 
     // Test
-    testImplementation(libs.spring.boot.starter.test)
-    testImplementation(libs.spring.security.test)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.starter.data.jpa.test)
+    testImplementation(libs.spring.boot.starter.security.test)
     testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.postgresql)

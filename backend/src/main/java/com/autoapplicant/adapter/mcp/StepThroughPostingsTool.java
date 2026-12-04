@@ -2,11 +2,11 @@ package com.autoapplicant.adapter.mcp;
 
 import com.autoapplicant.domain.chat.ChatAction;
 import com.autoapplicant.port.in.chat.ResolveChatActionUseCase;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 @Component
 @Profile("desktop")

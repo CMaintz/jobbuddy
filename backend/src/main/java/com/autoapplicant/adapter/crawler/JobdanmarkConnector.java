@@ -3,13 +3,13 @@ package com.autoapplicant.adapter.crawler;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import org.jsoup.Jsoup;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Fetches job listings from Jobdanmark.dk.
@@ -114,8 +114,8 @@ public class JobdanmarkConnector extends AbstractJobSourceConnector {
             detailHtml = Jsoup.connect(url).userAgent(USER_AGENT).timeout(15000).get().outerHtml();
         } catch (Exception e) {
             log.warn("Jobdanmark: detail fetch failed for {} — using search metadata only", url);
-            detailHtml = "<html><body><h1>" + item.path("title").asText("") + "</h1><p>"
-                    + item.path("companyName").asText("") + " — " + item.path("companyAddress").asText("")
+            detailHtml = "<html><body><h1>" + item.path("title").asString("") + "</h1><p>"
+                    + item.path("companyName").asString("") + " — " + item.path("companyAddress").asString("")
                     + "</p></body></html>";
         }
 
@@ -124,31 +124,31 @@ public class JobdanmarkConnector extends AbstractJobSourceConnector {
 
     /** Maps one search hit plus its already-fetched detail page HTML. */
     RawJobData toRawJobData(JsonNode item, String detailHtml) {
-        String companyName = item.path("companyName").asText(null);
-        String address = item.path("companyAddress").asText(null);
+        String companyName = item.path("companyName").asString(null);
+        String address = item.path("companyAddress").asString(null);
 
         return new RawJobData(
                 JobSource.JOBDANMARK, slugOf(item), urlOf(item), detailHtml, item.toString(), Instant.now(),
                 jobTypes(item), null,
-                parseDate(item.path("applicationDeadline").asText(null)),
+                parseDate(item.path("applicationDeadline").asString(null)),
                 companyName, null,
                 address,
-                parseInstant(item.path("publishedDate").asText(null)));
+                parseInstant(item.path("publishedDate").asString(null)));
     }
 
     private static String slugOf(JsonNode item) {
-        return item.path("url").asText("").replaceFirst("^/job/", "");
+        return item.path("url").asString("").replaceFirst("^/job/", "");
     }
 
     private static String urlOf(JsonNode item) {
-        String relativeUrl = item.path("url").asText("");
+        String relativeUrl = item.path("url").asString("");
         return relativeUrl.startsWith("http") ? relativeUrl : BASE_URL + relativeUrl;
     }
 
     private static List<String> jobTypes(JsonNode item) {
         List<String> types = new java.util.ArrayList<>();
         item.path("jobTypes").forEach(t -> {
-            String v = t.asText(null);
+            String v = t.asString(null);
             if (v != null && !v.isBlank()) types.add(v);
         });
         return types;

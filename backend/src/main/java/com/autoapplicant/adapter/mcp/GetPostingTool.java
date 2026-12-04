@@ -2,11 +2,11 @@ package com.autoapplicant.adapter.mcp;
 
 import com.autoapplicant.domain.job.Job;
 import com.autoapplicant.port.in.job.GetJobByIdUseCase;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * One posting in full. Its text was written by the employer, or by anyone who can get a posting

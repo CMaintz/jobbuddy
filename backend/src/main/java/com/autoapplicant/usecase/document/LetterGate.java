@@ -7,13 +7,13 @@ import com.autoapplicant.domain.document.structured.LetterGateStop;
 import com.autoapplicant.domain.document.structured.LetterGateVerdict;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The gate a generated letter passes before render and export: one model call with fresh context

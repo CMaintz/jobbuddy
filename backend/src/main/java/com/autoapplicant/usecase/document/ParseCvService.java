@@ -11,15 +11,15 @@ import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
 import com.autoapplicant.usecase.skills.ImpliedSkillQueue;
 import com.autoapplicant.usecase.skills.ProfileSkillIngestion;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class ParseCvService implements ParseCvUseCase {
@@ -165,7 +165,7 @@ public class ParseCvService implements ParseCvUseCase {
         JsonNode node;
         try {
             node = objectMapper.readTree(AiResponseParser.stripCodeFence(aiResponse.trim()));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new CvParseException(Reason.UNREADABLE, UNREADABLE_RESPONSE_MESSAGE, e);
         }
         if (node == null || !node.isObject()) {

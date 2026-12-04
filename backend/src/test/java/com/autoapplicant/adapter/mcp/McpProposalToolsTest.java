@@ -13,12 +13,12 @@ import com.autoapplicant.domain.chat.ChatPlan;
 import com.autoapplicant.domain.chat.PlanItem;
 import com.autoapplicant.domain.chat.ProposalRefusedException;
 import com.autoapplicant.domain.chat.ProposedChange;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /** The proposing tools turn the model's arguments into typed changes for her chat and her turn. */
 class McpProposalToolsTest {
@@ -40,7 +40,7 @@ class McpProposalToolsTest {
         verify(f.proposals).propose(her, f.chatId,
                 List.of(ProposedChange.posting(PlanItem.Kind.IGNORE_POSTING, posting)));
         assertThat(f.proposed).containsExactly(stored);
-        assertThat(result.get("note").asText()).contains("Intet er ændret");
+        assertThat(result.get("note").asString()).contains("Intet er ændret");
     }
 
     @Test
@@ -91,8 +91,8 @@ class McpProposalToolsTest {
     void the_model_is_told_which_status_moves_the_app_allows() throws Exception {
         JsonNode tools = f.rpc(f.grantFor(her), "tools/list", "{}").get("result").get("tools");
         String description = StreamSupport.stream(tools.spliterator(), false)
-                .filter(t -> t.get("name").asText().equals("propose_status_change"))
-                .findFirst().orElseThrow().get("description").asText();
+                .filter(t -> t.get("name").asString().equals("propose_status_change"))
+                .findFirst().orElseThrow().get("description").asString();
 
         assertThat(description).contains("RECRUITER_CONTACT: INTERVIEW, REJECTED, ARCHIVED")
                 .contains("REJECTED: none");
@@ -122,7 +122,7 @@ class McpProposalToolsTest {
                 "{\"application_id\":\"" + application + "\",\"status\":\"REJECTED\"}");
 
         assertThat(result.get("isError").asBoolean()).isTrue();
-        assertThat(result.get("content").get(0).get("text").asText()).isEqualTo("No such application");
+        assertThat(result.get("content").get(0).get("text").asString()).isEqualTo("No such application");
         assertThat(f.proposed).isEmpty();
     }
 }

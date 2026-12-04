@@ -10,7 +10,6 @@ import com.autoapplicant.port.in.job.GetIgnoredJobsUseCase;
 import com.autoapplicant.port.in.job.GetRecommendationsUseCase;
 import com.autoapplicant.port.in.job.SearchJobsUseCase;
 import com.autoapplicant.port.in.job.SemanticSearchJobsUseCase;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -28,6 +27,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Finds postings for her. Without words it is her own ranked matches. With words it is a text

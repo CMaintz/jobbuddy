@@ -8,12 +8,12 @@ import com.autoapplicant.domain.document.structured.LetterGatePoint;
 import com.autoapplicant.domain.document.structured.LetterGateResult;
 import com.autoapplicant.domain.document.structured.LetterGateVerdict;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The gate's answer is the model's, but the verdict is ours: points 1 and 14 are recomputed from

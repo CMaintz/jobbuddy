@@ -6,7 +6,6 @@ import com.autoapplicant.domain.job.Job;
 import com.autoapplicant.port.in.application.GetApplicationsUseCase;
 import com.autoapplicant.port.in.job.GetJobByIdUseCase;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -16,6 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Her applications with their status and dates, newest first. Recruiter names and e-mails and the

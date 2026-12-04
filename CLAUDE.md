@@ -241,7 +241,7 @@ shared/components ← Reusable presentational components
 
 ## OpenAPI
 
-All REST endpoints are documented via [Springdoc OpenAPI](https://springdoc.org/) 2.x (dependency: `springdoc-openapi-starter-webmvc-ui`).
+All REST endpoints are documented via [Springdoc OpenAPI](https://springdoc.org/) 3.x (dependency: `springdoc-openapi-starter-webmvc-ui`).
 
 **Rules:**
 - Every controller class must have `@Tag(name = "...")` at the class level.

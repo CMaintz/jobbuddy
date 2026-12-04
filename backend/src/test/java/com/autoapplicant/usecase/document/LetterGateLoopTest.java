@@ -14,7 +14,6 @@ import com.autoapplicant.domain.document.structured.LetterGateVerdict;
 import com.autoapplicant.domain.document.structured.LetterReview;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -24,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /** Gate, rewrite from the gate's quotes, gate again: bounded by rounds and by the clock. */
 class LetterGateLoopTest {

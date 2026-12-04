@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
         log.debug("CV parse failure cause", ex);
         HttpStatus status = ex.reason() == CvParseException.Reason.AI_UNAVAILABLE
                 ? HttpStatus.SERVICE_UNAVAILABLE
-                : HttpStatus.UNPROCESSABLE_ENTITY;
+                : HttpStatus.UNPROCESSABLE_CONTENT;
         return error(status, ex.reason().name(), ex.getMessage(), req);
     }
 
@@ -90,7 +90,7 @@ public class GlobalExceptionHandler {
     /** The request was fine but the model's answer was not a change the builder can make. */
     @ExceptionHandler(ResumeStyleRejectedException.class)
     public ResponseEntity<ApiError> handleStyleRejected(ResumeStyleRejectedException ex, WebRequest req) {
-        return error(HttpStatus.UNPROCESSABLE_ENTITY, "STYLE_" + ex.reason().name(), ex.getMessage(), req);
+        return error(HttpStatus.UNPROCESSABLE_CONTENT, "STYLE_" + ex.reason().name(), ex.getMessage(), req);
     }
 
     @ExceptionHandler({SecurityException.class, AccessDeniedException.class})

@@ -1,7 +1,7 @@
 package com.autoapplicant.adapter.mcp;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 /**
  * One tool of JobBuddy's MCP server. Tools read, as the grant's user, offer a checked button, or

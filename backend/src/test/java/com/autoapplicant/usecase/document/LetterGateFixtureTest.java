@@ -6,12 +6,12 @@ import com.autoapplicant.domain.document.structured.LetterGatePoint;
 import com.autoapplicant.domain.document.structured.LetterGateResult;
 import com.autoapplicant.domain.document.structured.LetterGateVerdict;
 import com.autoapplicant.usecase.document.LetterGateTest.ScriptedModel;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The eval: a letter that echoes the posting and one that recaps the CV must both fail, and a

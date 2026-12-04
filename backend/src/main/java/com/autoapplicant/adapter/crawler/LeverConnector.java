@@ -4,12 +4,12 @@ import com.autoapplicant.config.AppProperties;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.List;
 import org.jsoup.Jsoup;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Fetches job listings from Lever ATS job boards.
@@ -90,14 +90,14 @@ public class LeverConnector extends AbstractJobSourceConnector {
 
     /** Maps one posting; null when it lacks the id or URL the source id and link rest on. */
     RawJobData toRawJobData(String company, String employer, JsonNode posting) {
-        String id         = posting.path("id").asText(null);
-        String title      = posting.path("text").asText("");
-        String hostedUrl  = posting.path("hostedUrl").asText(null);
-        String team       = posting.path("categories").path("team").asText("");
-        String location   = posting.path("categories").path("location").asText("");
-        String commitment = posting.path("categories").path("commitment").asText(""); // full-time, part-time etc.
-        String descPlain  = posting.path("descriptionPlain").asText("");
-        String descHtml   = posting.path("description").asText("");
+        String id         = posting.path("id").asString(null);
+        String title      = posting.path("text").asString("");
+        String hostedUrl  = posting.path("hostedUrl").asString(null);
+        String team       = posting.path("categories").path("team").asString("");
+        String location   = posting.path("categories").path("location").asString("");
+        String commitment = posting.path("categories").path("commitment").asString(""); // full-time, part-time etc.
+        String descPlain  = posting.path("descriptionPlain").asString("");
+        String descHtml   = posting.path("description").asString("");
 
         if (id == null || hostedUrl == null) return null;
 
@@ -106,8 +106,8 @@ public class LeverConnector extends AbstractJobSourceConnector {
         JsonNode lists = posting.path("lists");
         if (lists.isArray()) {
             for (JsonNode list : lists) {
-                String listTitle = list.path("text").asText("");
-                String listHtml  = list.path("content").asText("");
+                String listTitle = list.path("text").asString("");
+                String listHtml  = list.path("content").asString("");
                 if (!listTitle.isBlank()) {
                     listsText.append(listTitle).append(":\n");
                     listsText.append(Jsoup.parse(listHtml).text()).append("\n\n");

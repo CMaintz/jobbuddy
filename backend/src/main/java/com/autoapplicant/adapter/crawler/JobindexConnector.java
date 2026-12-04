@@ -3,8 +3,6 @@ package com.autoapplicant.adapter.crawler;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -20,6 +18,8 @@ import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
 import org.jsoup.select.Elements;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class JobindexConnector extends AbstractJobSourceConnector {
@@ -387,7 +387,7 @@ public class JobindexConnector extends AbstractJobSourceConnector {
                 JsonNode results = parseStashResults(html);
                 if (results == null || !results.isArray() || results.isEmpty()) break;
                 for (JsonNode r : results) {
-                    String tid = r.path("tid").asText(null);
+                    String tid = r.path("tid").asString(null);
                     if (tid == null || tid.isBlank()) continue;
                     meta.put(tid, toStashMeta(r));
                 }
@@ -408,20 +408,20 @@ public class JobindexConnector extends AbstractJobSourceConnector {
     static StashMeta toStashMeta(JsonNode r) {
         return new StashMeta(
                 parseStashDeadline(r),
-                firstNonBlank(r.path("company").path("name").asText(null),
-                        r.path("companytext").asText(null)),
-                r.path("company").path("homeurl").asText(null),
-                firstNonBlank(r.path("area").asText(null),
+                firstNonBlank(r.path("company").path("name").asString(null),
+                        r.path("companytext").asString(null)),
+                r.path("company").path("homeurl").asString(null),
+                firstNonBlank(r.path("area").asString(null),
                         r.path("geojson").path("features").path(0)
-                                .path("properties").path("title").asText(null)),
-                parseStashDate(r.path("firstdate").asText(null)));
+                                .path("properties").path("title").asString(null)),
+                parseStashDate(r.path("firstdate").asString(null)));
     }
 
     /** ASAP deadlines stay null — only a concrete date is stored. */
     private static LocalDate parseStashDeadline(JsonNode r) {
         if (r.path("apply_deadline_asap").asBoolean(false)) return null;
         for (String field : new String[]{"apply_deadline", "lastdate"}) {
-            String raw = r.path(field).asText(null);
+            String raw = r.path(field).asString(null);
             if (raw != null && raw.length() >= 10) {
                 try { return LocalDate.parse(raw.substring(0, 10)); } catch (Exception ignored) {}
             }

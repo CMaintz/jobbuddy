@@ -5,15 +5,14 @@ import com.autoapplicant.adapter.persistence.repository.DocumentQualityScoreJpaR
 import com.autoapplicant.domain.document.QualityScore;
 import com.autoapplicant.domain.document.RecordedQualityScore;
 import com.autoapplicant.port.out.document.QualityScoreRepositoryPort;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.UUID;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class QualityScorePersistenceAdapter implements QualityScoreRepositoryPort {
