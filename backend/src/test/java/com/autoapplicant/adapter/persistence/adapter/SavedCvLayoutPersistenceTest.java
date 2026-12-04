@@ -9,6 +9,7 @@ import com.autoapplicant.domain.document.design.CvLayoutSpec;
 import com.autoapplicant.domain.document.design.SavedCvLayout;
 import com.autoapplicant.port.in.document.ManageSavedCvLayoutsUseCase.Listed;
 import com.autoapplicant.usecase.document.SavedCvLayoutService;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,6 +35,7 @@ class SavedCvLayoutPersistenceTest extends PostgresIntegrationTest {
     @Autowired SavedCvLayoutPersistenceAdapter adapter;
     @Autowired SavedCvLayoutService service;
     @Autowired JdbcTemplate jdbc;
+    @Autowired EntityManager entityManager;
 
     UUID owner;
     UUID stranger;
@@ -44,6 +46,9 @@ class SavedCvLayoutPersistenceTest extends PostgresIntegrationTest {
         owner = insertUser();
         stranger = insertUser();
         layout = service.create(owner, "Sidebar left", SIDEBAR_LEFT);
+        // Every read below has to come from jsonb, not the entity still cached from the save.
+        entityManager.flush();
+        entityManager.clear();
     }
 
     @Test
@@ -84,6 +89,8 @@ class SavedCvLayoutPersistenceTest extends PostgresIntegrationTest {
     @Test
     void the_owner_renames_without_losing_the_spec() {
         service.update(owner, layout.id(), "Two columns", null);
+        entityManager.flush();
+        entityManager.clear();
 
         SavedCvLayout stored = adapter.findByIdAndUserId(layout.id(), owner).orElseThrow();
         assertThat(stored.name()).isEqualTo("Two columns");

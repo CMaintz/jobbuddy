@@ -1,4 +1,4 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, effect, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -51,14 +51,27 @@ export class LayoutFormComponent {
 
   /** Her saved CV layouts, most recently changed first. */
   readonly savedLayouts = signal<SavedCvLayout[]>([]);
+  /**
+   * Until the list has arrived, a draft picked from a saved layout cannot be told from one that
+   * was never saved, and offering "save" then would make a duplicate.
+   */
+  private readonly layoutsLoaded = signal(false);
   readonly renamingId = signal<string | null>(null);
   readonly naming = signal(false);
+  readonly saving = signal(false);
+
+  /** The name inputs appear on a click; without focus their Enter, Escape and blur never fire. */
+  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
   constructor() {
     this.layoutsApi.list().subscribe({
-      next: layouts => this.savedLayouts.set(layouts),
+      next: layouts => {
+        this.savedLayouts.set(layouts);
+        this.layoutsLoaded.set(true);
+      },
       error: this.notify.onError('resumeBuilder.layout.saved.loadFailed'),
     });
+    effect(() => this.nameInput()?.nativeElement.focus());
   }
 
   get settings() { return this.state.settings(); }
@@ -82,7 +95,7 @@ export class LayoutFormComponent {
 
   /** Custom, but from no saved layout she still has: the card that keeps it visible and savable. */
   get isUnsavedCustom(): boolean {
-    return this.isCustom && !this.savedLayouts().some(l => this.isSavedActive(l));
+    return this.isCustom && this.layoutsLoaded() && !this.savedLayouts().some(l => this.isSavedActive(l));
   }
 
   isSavedActive(layout: SavedCvLayout): boolean {
@@ -102,15 +115,25 @@ export class LayoutFormComponent {
 
   saveCurrent(name: string): void {
     const trimmed = name.trim();
-    if (!trimmed) return;
+    // A second Enter while the first save is on its way would store the layout twice.
+    if (!trimmed || this.saving()) return;
+    this.saving.set(true);
     this.layoutsApi.create(trimmed, this.settings.layoutSpec ?? {}).subscribe({
       next: layout => {
         this.savedLayouts.update(list => [layout, ...list]);
         this.state.updateSettings({ savedLayoutId: layout.id });
         this.naming.set(false);
+        this.saving.set(false);
       },
-      error: this.notify.onError('resumeBuilder.layout.saved.saveFailed'),
+      error: () => {
+        this.saving.set(false);
+        this.notify.error('resumeBuilder.layout.saved.saveFailed');
+      },
     });
+  }
+
+  cancelRename(): void {
+    this.renamingId.set(null);
   }
 
   /**

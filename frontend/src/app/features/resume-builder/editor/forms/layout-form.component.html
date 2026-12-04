@@ -25,15 +25,14 @@
             @if (isUnsavedCustom) {
               <div class="rb-tpl-card active flex flex-col gap-1.5">
                 @if (settings.layoutSpec) {
-                  <app-cv-layout-sketch class="w-14" [spec]="settings.layoutSpec" [themeColor]="settings.themeColor"
-                    [label]="'resumeBuilder.layout.saved.current' | translate" />
+                  <app-cv-layout-sketch class="w-14" [spec]="settings.layoutSpec" [themeColor]="settings.themeColor" />
                 }
                 <p class="text-sm font-semibold text-jb-text">{{ 'resumeBuilder.layout.saved.current' | translate }}</p>
                 @if (naming()) {
-                  <input #newName class="input text-xs" maxlength="80"
+                  <input #nameInput class="input text-xs" maxlength="80"
                     [placeholder]="'resumeBuilder.layout.saved.namePlaceholder' | translate"
-                    (keydown.enter)="saveCurrent(newName.value)" (keydown.escape)="naming.set(false)" />
-                  <button class="rb-toggle text-xs" (click)="saveCurrent(newName.value)">
+                    (keydown.enter)="saveCurrent(nameInput.value)" (keydown.escape)="naming.set(false)" />
+                  <button class="rb-toggle text-xs" [disabled]="saving()" (click)="saveCurrent(nameInput.value)">
                     {{ 'resumeBuilder.layout.saved.save' | translate }}
                   </button>
                 } @else {
@@ -47,20 +46,21 @@
               <div class="rb-tpl-card flex flex-col gap-1.5" [class.active]="isSavedActive(layout)"
                 [class.opacity-60]="!layout.usable">
                 @if (renamingId() === layout.id) {
-                  <input #renamed class="input text-xs" maxlength="80" [value]="layout.name"
+                  <input #nameInput class="input text-xs" maxlength="80" [value]="layout.name"
                     [attr.aria-label]="'resumeBuilder.layout.saved.rename' | translate"
-                    (keydown.enter)="rename(layout, renamed.value)" (keydown.escape)="renamingId.set(null)"
-                    (blur)="rename(layout, renamed.value)" />
+                    (keydown.enter)="rename(layout, nameInput.value)" (keydown.escape)="cancelRename()"
+                    (blur)="rename(layout, nameInput.value)" />
                 } @else {
                   <button class="flex flex-col gap-1.5 text-left bg-transparent border-none p-0 cursor-pointer
                     disabled:cursor-not-allowed" [disabled]="!layout.usable" (click)="pickSaved(layout)">
                     @if (layout.spec) {
-                      <app-cv-layout-sketch class="w-14" [spec]="layout.spec" [themeColor]="settings.themeColor"
-                        [label]="layout.name" />
+                      <app-cv-layout-sketch class="w-14" [spec]="layout.spec" [themeColor]="settings.themeColor" />
                     }
                     <span class="text-sm font-semibold text-jb-text break-words">{{ layout.name }}</span>
                     @if (!layout.usable) {
-                      <span class="text-2xs text-jb-text-faint">{{ 'resumeBuilder.layout.saved.unusable' | translate }}</span>
+                      <span class="text-2xs text-jb-text-faint">
+                        {{ 'resumeBuilder.layout.saved.unusable' | translate }}
+                      </span>
                     }
                   </button>
                 }
