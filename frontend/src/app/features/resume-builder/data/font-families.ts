@@ -9,7 +9,8 @@ export interface FontOption {
 /**
  * The fonts the builder offers. The backend bundles a face for each (TypstFonts), so the PDF
  * prints what she picks; Arial, Times New Roman, Georgia and Courier New are proprietary and
- * print in metric-compatible open clones. A font added here needs its face bundled there too.
+ * print in metric-compatible open clones. A font added here needs its face bundled there too,
+ * and a place in ResumeStyleRules.OFFERED_FONTS so a style request may pick it.
  */
 export const FONT_FAMILIES: FontOption[] = [
   { label: 'Inter', value: 'Inter', category: 'sans' },

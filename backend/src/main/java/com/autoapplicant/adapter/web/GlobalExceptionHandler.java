@@ -5,6 +5,7 @@ import com.autoapplicant.domain.chat.ChatRejectedException;
 import com.autoapplicant.domain.common.AccountExistsException;
 import com.autoapplicant.domain.common.CvParseException;
 import com.autoapplicant.domain.common.NotFoundException;
+import com.autoapplicant.domain.document.design.ResumeStyleRejectedException;
 import com.autoapplicant.domain.document.structured.LetterChangedDuringCheckException;
 import com.autoapplicant.port.out.document.DocumentRendererBusyException;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -84,6 +85,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DocumentRendererBusyException.class)
     public ResponseEntity<ApiError> handleRendererBusy(DocumentRendererBusyException ex, WebRequest req) {
         return error(HttpStatus.TOO_MANY_REQUESTS, DocumentRendererBusyException.CODE, ex.getMessage(), req);
+    }
+
+    /** The request was fine but the model's answer was not a change the builder can make. */
+    @ExceptionHandler(ResumeStyleRejectedException.class)
+    public ResponseEntity<ApiError> handleStyleRejected(ResumeStyleRejectedException ex, WebRequest req) {
+        return error(HttpStatus.UNPROCESSABLE_ENTITY, "STYLE_" + ex.reason().name(), ex.getMessage(), req);
     }
 
     @ExceptionHandler({SecurityException.class, AccessDeniedException.class})

@@ -12,7 +12,7 @@ export interface ResumeDesignSource {
   skillGroups: { category: string | null; skills: ResumeSkill[] }[];
 }
 
-const FONT_SCALES: Record<ResumeSettings['fontSize'], number> = { sm: 0.85, md: 1, lg: 1.15, xl: 1.3 };
+export const FONT_SCALES: Record<ResumeSettings['fontSize'], number> = { sm: 0.85, md: 1, lg: 1.15, xl: 1.3 };
 
 /** The headings the layouts print, by the key `resume.typ` reads them under. */
 const LABEL_KEYS = [

@@ -14,6 +14,7 @@ import { DiffViewerComponent } from '../../../../shared/components/diff-viewer/d
 import { JbButtonComponent } from '../../../../shared/components/jb-button/jb-button.component';
 import { NotifyService } from '../../../../shared/services/notify.service';
 import { PromptExplainerComponent, chosenPrompt } from '../../../../shared/components/prompt-explainer/prompt-explainer.component';
+import { AiStyleFormComponent } from './ai-style-form.component';
 
 const TAILOR_PROMPTS = [
   'tailoredCv.tailor.depth',
@@ -25,12 +26,13 @@ const TAILOR_PROMPTS = [
 /**
  * AI panel for job-linked drafts: shows the ATS report of the latest
  * generation and re-tailors the whole CV — new content lands in this draft
- * (after a diff review), the chosen template/layout stays as-is.
+ * (after a diff review), the chosen template/layout stays as-is. The look is changed by its
+ * design half, {@link AiStyleFormComponent}.
  */
 @Component({
   selector: 'app-ai-tailor-form',
   imports: [FormsModule, TranslateModule, DiffViewerComponent, JbButtonComponent, JbIconComponent,
-    PromptExplainerComponent],
+    PromptExplainerComponent, AiStyleFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ai-tailor-form.component.html',
 })

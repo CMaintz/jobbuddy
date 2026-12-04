@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { DocumentTheme, StructuredDocument } from '../models/structured-document.model';
 import { Profile } from '../models/user.model';
 import { GeneratedDocument } from '../models/generated-document.model';
+import { ResumeStyle } from '../models/resume-design.model';
 
 export interface StructuredCvGenerateRequest {
   jobId?: string;
@@ -203,6 +204,14 @@ export class AiApiService {
 
   refine(req: RefineRequest): Observable<RefineResponse> {
     return this.http.post<RefineResponse>('/api/v1/ai/refine', req);
+  }
+
+  /**
+   * A design change asked for in words, as a style patch the server has checked against the
+   * builder's controls. Fails with 422 code STYLE_EMPTY when no setting covers the request.
+   */
+  proposeResumeStyle(request: string, current: ResumeStyle): Observable<ResumeStyle> {
+    return this.http.post<ResumeStyle>('/api/v1/ai/resume-style', { request, current });
   }
 
   /** Fresh-context reviewer pass: critiques the draft against the posting and revises it. */

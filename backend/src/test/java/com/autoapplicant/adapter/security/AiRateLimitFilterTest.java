@@ -41,6 +41,7 @@ class AiRateLimitFilterTest {
             "POST, /api/v1/ai/cv/generate-structured",
             "POST, /api/v1/ai/parse-cv",
             "POST, /api/v1/ai/refine",
+            "POST, /api/v1/ai/resume-style",
             "POST, /api/v1/profile/import/cv-pdf",
             "POST, /api/v1/users/me/import/linkedin-pdf",
             "POST, /api/v1/users/me/writing-style/analyze",
@@ -70,7 +71,8 @@ class AiRateLimitFilterTest {
             "POST, /api/v1/companies/outreach",
             "POST, /api/v1/jobs/3f2b8c1e-0000-4000-8000-000000000001/interview-prep",
             "GET, /api/v1/skills/evidence-gaps",
-            "GET, /api/v1/ai/usage"
+            "GET, /api/v1/ai/usage",
+            "POST, /api/v1/documents/fit-resume"
     })
     void a_non_ai_endpoint_is_never_limited(String method, String path) throws Exception {
         assertThat(send(method, path)).isEqualTo(HttpStatus.OK.value());
