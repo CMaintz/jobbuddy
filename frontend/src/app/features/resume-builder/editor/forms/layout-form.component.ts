@@ -1,10 +1,13 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ResumeStateService } from '../../services/resume-state.service';
 import { TemplateType, SectionConfig, SectionTypography } from '../../models/resume-builder.models';
 import { FONT_FAMILIES } from '../../data/font-families';
+import { SavedCvLayout, SavedCvLayoutsApiService } from '../../services/saved-cv-layouts-api.service';
+import { CvLayoutSketchComponent } from '../../shared/cv-layout-sketch.component';
+import { NotifyService } from '../../../../shared/services/notify.service';
 
 const TEMPLATES: { type: TemplateType; label: string; description: string }[] = [
   { type: 'classic', label: 'resumeBuilder.layout.tpl.classic.label', description: 'resumeBuilder.layout.tpl.classic.description' },
@@ -32,16 +35,31 @@ const TYPOGRAPHY_SECTIONS: { id: string; label: string }[] = [
 
 @Component({
   selector: 'app-layout-form',
-  imports: [FormsModule, DragDropModule, TranslateModule],
+  imports: [FormsModule, DragDropModule, TranslateModule, CvLayoutSketchComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './layout-form.component.html',
 })
 export class LayoutFormComponent {
   private state = inject(ResumeStateService);
+  private layoutsApi = inject(SavedCvLayoutsApiService);
+  private notify = inject(NotifyService);
+  private translate = inject(TranslateService);
   templates = TEMPLATES;
   typographySections = TYPOGRAPHY_SECTIONS;
   fonts = FONT_FAMILIES;
   expandedTypo = signal<string | null>(null);
+
+  /** Her saved CV layouts, most recently changed first. */
+  readonly savedLayouts = signal<SavedCvLayout[]>([]);
+  readonly renamingId = signal<string | null>(null);
+  readonly naming = signal(false);
+
+  constructor() {
+    this.layoutsApi.list().subscribe({
+      next: layouts => this.savedLayouts.set(layouts),
+      error: this.notify.onError('resumeBuilder.layout.saved.loadFailed'),
+    });
+  }
 
   get settings() { return this.state.settings(); }
   get leftColumn() { return this.state.settings().leftColumn; }
@@ -57,6 +75,67 @@ export class LayoutFormComponent {
 
   selectTemplate(type: TemplateType): void {
     this.state.updateSettings({ template: type });
+  }
+
+  /** The draft uses the custom layout, whether or not it still matches a saved one. */
+  get isCustom(): boolean { return this.settings.template === 'custom'; }
+
+  /** Custom, but from no saved layout she still has: the card that keeps it visible and savable. */
+  get isUnsavedCustom(): boolean {
+    return this.isCustom && !this.savedLayouts().some(l => this.isSavedActive(l));
+  }
+
+  isSavedActive(layout: SavedCvLayout): boolean {
+    return this.isCustom && this.settings.savedLayoutId === layout.id;
+  }
+
+  /**
+   * Copies the spec onto the draft rather than referencing the saved layout, so renaming,
+   * changing or deleting it later never changes or breaks this CV.
+   */
+  pickSaved(layout: SavedCvLayout): void {
+    if (!layout.usable || !layout.spec) return;
+    this.state.updateSettings({
+      template: 'custom', layoutSpec: structuredClone(layout.spec), savedLayoutId: layout.id,
+    });
+  }
+
+  saveCurrent(name: string): void {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    this.layoutsApi.create(trimmed, this.settings.layoutSpec ?? {}).subscribe({
+      next: layout => {
+        this.savedLayouts.update(list => [layout, ...list]);
+        this.state.updateSettings({ savedLayoutId: layout.id });
+        this.naming.set(false);
+      },
+      error: this.notify.onError('resumeBuilder.layout.saved.saveFailed'),
+    });
+  }
+
+  /**
+   * Enter, and the blur that follows when the input goes away, both land here; only the first
+   * counts, and Escape clears the id first so its blur cancels instead of saving.
+   */
+  rename(layout: SavedCvLayout, name: string): void {
+    if (this.renamingId() !== layout.id) return;
+    const trimmed = name.trim();
+    this.renamingId.set(null);
+    if (!trimmed || trimmed === layout.name) return;
+    this.layoutsApi.rename(layout.id, trimmed).subscribe({
+      next: renamed => this.savedLayouts.update(list => list.map(l => l.id === renamed.id ? renamed : l)),
+      error: this.notify.onError('resumeBuilder.layout.saved.saveFailed'),
+    });
+  }
+
+  /** A draft that uses it keeps its own copy of the spec and goes on rendering unchanged. */
+  deleteSaved(layout: SavedCvLayout): void {
+    const question = this.translate.instant('resumeBuilder.layout.saved.deleteConfirm', { name: layout.name });
+    if (!window.confirm(question)) return;
+    this.layoutsApi.delete(layout.id).subscribe({
+      next: () => this.savedLayouts.update(list => list.filter(l => l.id !== layout.id)),
+      error: this.notify.onError('resumeBuilder.layout.saved.deleteFailed'),
+    });
   }
 
   toggleSection(column: 'leftColumn' | 'rightColumn', index: number): void {

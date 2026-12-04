@@ -37,6 +37,13 @@ describe('SettingsFormComponent photo settings', () => {
     expect(photoLabelsShown()).toEqual([]);
   });
 
+  it('hides the photo settings for a custom layout whose header has no photo', () => {
+    // Bug: the custom layout is judged by its name alone, which never matches the no-photo list.
+    state.updateSettings({ template: 'custom', layoutSpec: { header: { photo: 'none' } } });
+
+    expect(photoLabelsShown()).toEqual([]);
+  });
+
   it('offers the photo settings for a layout that prints one', () => {
     // Bug: the check is inverted or matches every layout, so the photo can no longer be styled.
     state.updateSettings({ template: 'classic' });

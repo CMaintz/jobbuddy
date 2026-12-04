@@ -446,6 +446,21 @@
     },
     "layout": {
       "template": "Template",
+      "saved": {
+        "title": "Your CV layouts",
+        "current": "Current custom layout",
+        "saveAs": "Save as CV layout",
+        "save": "Save",
+        "namePlaceholder": "Name the layout",
+        "rename": "Rename",
+        "delete": "Delete",
+        "deleteConfirm": "Delete the CV layout \"{{name}}\"? CVs that use it keep their look.",
+        "unusable": "This layout no longer works. Rename or delete it.",
+        "orderHint": "This layout sets its own section order. Hiding a section still hides it.",
+        "loadFailed": "Could not load your CV layouts",
+        "saveFailed": "Could not save the CV layout",
+        "deleteFailed": "Could not delete the CV layout"
+      },
       "tpl": {
         "classic": {
           "label": "Classic",

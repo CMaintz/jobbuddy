@@ -110,7 +110,8 @@ export interface ResumeData {
   customSections?: ResumeCustomSection[];
 }
 
-export type TemplateType = 'classic' | 'modern' | 'modern-2col' | 'minimal' | 'executive' | 'creative';
+/** The six built-in layouts, plus `custom`, which lays the CV out from `settings.layoutSpec`. */
+export type TemplateType = 'classic' | 'modern' | 'modern-2col' | 'minimal' | 'executive' | 'creative' | 'custom';
 
 export interface SectionConfig {
   id: string;
@@ -152,8 +153,13 @@ export interface ResumeSettings {
   photoPlacement?: 'left' | 'right';
   /** Mask personal details (name → initials, no contact/photo/links) in preview & PDF. */
   anonymise?: boolean;
-  /** The CV layout as data, for the custom layout. */
+  /**
+   * The CV layout as data, for the custom layout. Picking a saved layout copies its spec here,
+   * so the draft keeps rendering after that saved layout is renamed, changed or deleted.
+   */
   layoutSpec?: CvLayoutSpec;
+  /** The saved layout `layoutSpec` was copied from; only marks which card is picked. */
+  savedLayoutId?: string;
 }
 
 export interface ResumeDraft {
