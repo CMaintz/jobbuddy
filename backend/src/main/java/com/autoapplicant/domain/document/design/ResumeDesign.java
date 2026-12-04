@@ -52,7 +52,7 @@ public record ResumeDesign(
     public ResumeDesign withTheme(Theme newTheme) {
         return new ResumeDesign(layout, pageSize, newTheme, photo, showSkillLevel, labels, person, summary,
                 experience, education, projects, skillGroups, languages, certifications, strengths, socials,
-                customSections, mainOrder, sideOrder, hidden, sectionStyles);
+                customSections, mainOrder, sideOrder, hidden, sectionStyles, layoutSpec);
     }
 
     /**

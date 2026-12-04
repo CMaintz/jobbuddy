@@ -9,6 +9,7 @@ import com.autoapplicant.domain.document.structured.StructuredDocument;
 import com.autoapplicant.port.out.document.DocumentRendererPort;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.ToIntFunction;
 import org.junit.jupiter.api.Test;
 
@@ -95,6 +96,18 @@ class ResumeFitServiceTest {
         assertThat(renderer.rendered).hasSize(1);
     }
 
+    /** Bug caught: tightening a custom CV layout drops its spec, so the fit renders a blank layout. */
+    @Test
+    void keepsTheCustomLayoutSpecWhileTightening() {
+        RecordingRenderer renderer = new RecordingRenderer(theme -> 3);
+        Map<String, Object> spec = Map.of("columns", 1);
+        ResumeDesign custom = ResumeDesigns.withLayoutSpec(design(1.0, 1.5, 20.0), spec);
+
+        new ResumeFitService(renderer).fit(custom, 2);
+
+        assertThat(renderer.designs).allSatisfy(d -> assertThat(d.layoutSpec()).isEqualTo(spec));
+    }
+
     private static ResumeDesign design(double scale, double lineSpacing, double sectionSpacing) {
         return ResumeDesigns.danish("classic").withTheme(
                 new ResumeDesign.Theme("#18324a", "#1f2937", "Inter", scale, lineSpacing, sectionSpacing));
@@ -105,6 +118,7 @@ class ResumeFitServiceTest {
 
         private final ToIntFunction<ResumeDesign.Theme> pages;
         private final List<ResumeDesign.Theme> rendered = new ArrayList<>();
+        private final List<ResumeDesign> designs = new ArrayList<>();
 
         RecordingRenderer(ToIntFunction<ResumeDesign.Theme> pages) {
             this.pages = pages;
@@ -113,6 +127,7 @@ class ResumeFitServiceTest {
         @Override
         public RenderedPdf renderPdf(ResumeDesign design) {
             rendered.add(design.theme());
+            designs.add(design);
             return new RenderedPdf(PDF, pages.applyAsInt(design.theme()));
         }
 
