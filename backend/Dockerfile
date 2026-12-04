@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21.0.12.1_1-jdk-alpine@sha256:0bfc69a4758a86710e5c474032d28400a8bd00874766f9e8b1642ac2fd293159 AS build
+FROM eclipse-temurin:21.0.13_9-jdk-alpine@sha256:82801f9dcdcbad5a05082aba8c86d1da5b72ccb498e71318b1f91b5a477887b3 AS build
 WORKDIR /app
 COPY gradlew gradlew.bat settings.gradle.kts build.gradle.kts ./
 COPY gradle ./gradle
@@ -8,7 +8,7 @@ RUN chmod +x gradlew && ./gradlew :backend:bootJar --no-daemon -q
 # The document renderer shells out to Typst. Pinned and checksum-verified; keep the version
 # equal to backend/mise.toml (and desktop/scripts/fetch-typst.mjs) so the image compiles
 # templates exactly like local dev, CI and the desktop app.
-FROM eclipse-temurin:21.0.12.1_1-jre-alpine@sha256:51ab5e3302e7141ce665ca3ea85e8b5cd648eafbc3c0c90dd79d6537684e4555 AS typst
+FROM eclipse-temurin:21.0.13_9-jre-alpine@sha256:ac05c3c42b7c2f1a52c9bd52f01041fa1958231b15ebeae7420429cbc5baf474 AS typst
 ARG TYPST_VERSION=0.15.1
 ARG TYPST_SHA256=a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
 WORKDIR /tmp/typst
@@ -19,7 +19,7 @@ RUN apk add --no-cache curl xz \
     && tar -xJf typst.tar.xz --strip-components=1 \
     && ./typst --version
 
-FROM eclipse-temurin:21.0.12.1_1-jre-alpine@sha256:51ab5e3302e7141ce665ca3ea85e8b5cd648eafbc3c0c90dd79d6537684e4555
+FROM eclipse-temurin:21.0.13_9-jre-alpine@sha256:ac05c3c42b7c2f1a52c9bd52f01041fa1958231b15ebeae7420429cbc5baf474
 WORKDIR /app
 # The backend writes uploads and its installed Typst fonts under app.data-dir, which is /app here.
 RUN addgroup -S spring && adduser -S spring -G spring && chown spring:spring /app
