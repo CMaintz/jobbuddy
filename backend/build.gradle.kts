@@ -3,8 +3,8 @@ plugins {
     alias(libs.plugins.spring.dependency.management)
     java
     jacoco
-    id("com.diffplug.spotless") version "8.10.4"
-    id("com.github.spotbugs") version "6.5.11"
+    id("com.diffplug.spotless") version "8.11.0"
+    id("com.github.spotbugs") version "6.5.12"
 }
 
 // SpotBugs bug-pattern analysis — BLOCKING (fails the build on findings).
@@ -88,7 +88,7 @@ dependencies {
     // SpotBugs annotations — compile-only; used to suppress specific bug patterns
     // (e.g. REC_CATCH_EXCEPTION) on methods whose try blocks genuinely throw a
     // checked exception, so catching Exception is required.
-    compileOnly("com.github.spotbugs:spotbugs-annotations:4.9.8")
+    compileOnly("com.github.spotbugs:spotbugs-annotations:4.10.1")
 
     // Utilities
     implementation(libs.jsoup)
