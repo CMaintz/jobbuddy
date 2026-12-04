@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpResponse, HttpStatusCode } from '@angular/common/http';
 import { Observable, catchError, firstValueFrom, from, map, switchMap, throwError } from 'rxjs';
 import { StructuredDocument } from '../models/structured-document.model';
-import { ResumeDesign } from '../models/resume-design.model';
+import { ResumeDesign, ResumeFit } from '../models/resume-design.model';
 
 /** Matches DocumentRendererBusyException.CODE on the server. */
 const RENDERER_BUSY = 'RENDERER_BUSY';
@@ -49,6 +49,12 @@ export class DocumentRenderApiService {
   previewResume(design: ResumeDesign): Observable<string[]> {
     return this.http.post<{ pages: string[] }>(`${this.base}/preview-resume`, design)
       .pipe(map(res => res.pages), catchError(busyOrRethrow));
+  }
+
+  /** Tightens spacing and size server-side, re-rendering until the CV has at most `pages` pages. */
+  fitResume(design: ResumeDesign, pages: number): Observable<ResumeFit> {
+    return this.http.post<ResumeFit>(`${this.base}/fit-resume`, { design, pages })
+      .pipe(catchError(busyOrRethrow));
   }
 
   private async pdf(request: Observable<HttpResponse<Blob>>): Promise<RenderedPdf> {

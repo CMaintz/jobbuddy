@@ -43,19 +43,16 @@ export class ResumePreviewComponent {
 
   /** Page count of the last PDF the user downloaded, against the two-page CV budget. */
   readonly exportedPages = new ExportedPageBudget('cv', computed(() => [
-    this.state.resumeData(), this.state.settings(), this.state.displayPersonalInfo(),
+    this.state.resumeData(), this.state.previewSettings(), this.state.displayPersonalInfo(),
   ]));
 
-  /** The design both the preview and the export render, with headings in the current language. */
+  /**
+   * The design both the preview and the export render, with headings in the current language. A
+   * pending style proposal is part of it, so what she downloads is what she is looking at.
+   */
   readonly design = computed(() => {
     this.translations();
-    return toResumeDesign({
-      personalInfo: this.state.displayPersonalInfo(),
-      socials: this.state.displaySocials(),
-      data: this.state.resumeData(),
-      settings: this.state.settings(),
-      skillGroups: this.state.skillGroups(),
-    }, key => this.translate.instant(key));
+    return toResumeDesign(this.state.designSource(), key => this.translate.instant(key));
   });
 
   readonly downloading = signal(false);

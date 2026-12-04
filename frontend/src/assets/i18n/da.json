@@ -414,6 +414,30 @@
       "applyHint": "Anvendelse erstatter kladdens indhold med den regenererede version. Layout & styling bevares.",
       "genFailed": "Det lykkedes ikke at skrive teksten. Tjek dit CV, og prøv igen."
     },
+    "aiStyle": {
+      "title": "Design",
+      "placeholder": "f.eks. strammere, mindre farve, erfaring før uddannelse",
+      "prompt": {
+        "tighter": "Strammere",
+        "lessColour": "Mindre farve",
+        "calmer": "Roligere og mere klassisk",
+        "serif": "En skrifttype med fødder"
+      },
+      "proposeCta": "Vis designændring",
+      "working": "Arbejder...",
+      "fit1": "Tilpas til 1 side",
+      "fit2": "Tilpas til 2 sider",
+      "hint": "Ændrer kun farver, skrifttyper, afstande og rækkefølgen af afsnit. Teksten forbliver som den er.",
+      "previewing": "Forhåndsvisningen viser det foreslåede design. Intet gemmes, før du godkender det.",
+      "accept": "Godkend",
+      "discard": "Kassér",
+      "undo": "Fortryd designændring",
+      "noSetting": "Ingen af designindstillingerne kan det. Prøv med farver, skrifttyper, afstande eller rækkefølge.",
+      "invalid": "Det blev ikke til en designændring, som CV-byggeren kan lave. Prøv med andre ord.",
+      "failed": "Designændringen mislykkedes. Prøv igen.",
+      "fitAlready": "Det passer allerede. Der er intet at stramme.",
+      "fitTooLong": "Afstande og tekststørrelse alene kan ikke få det til at passe: selv strammest er det stadig {{pages}} sider. Forkort indholdet for at komme ned."
+    },
     "settings": {
       "themeColor": "Temafarve",
       "fontFamily": "Skrifttype",
@@ -1874,6 +1898,7 @@
         "SKILL_GAP": "Kompetencegab",
         "SKILL_EVIDENCE": "Kompetencebelæg",
         "WRITING_PROFILE": "Analyse af skrivestil",
+        "RESUME_STYLE": "Designændringer af CV",
         "GENERATION": "Andet"
       }
     },

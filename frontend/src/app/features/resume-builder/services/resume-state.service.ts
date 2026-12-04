@@ -20,6 +20,7 @@ import {
   SectionConfig,
 } from '../models/resume-builder.models';
 import { ResumeDraftApiService } from './resume-draft-api.service';
+import { ResumeDesignSource } from './resume-design';
 import { withOfferedFonts } from '../data/font-families';
 import { ResumeDraft } from '../models/resume-builder.models';
 import { NotifyService } from '../../../shared/services/notify.service';
@@ -58,6 +59,10 @@ export class ResumeStateService {
   private _draftJobId = signal<string | null>(null);
   private _isDirty = signal(false);
   private _isSaving = signal(false);
+  /** A style change she is previewing. Kept out of `_settings`, which is all autosave reads. */
+  private _styleProposal = signal<Partial<ResumeSettings> | null>(null);
+  /** The settings from before the last accepted style change. */
+  private _styleUndo = signal<ResumeSettings | null>(null);
 
   readonly resumeData = this._resumeData.asReadonly();
   readonly settings = this._settings.asReadonly();
@@ -68,6 +73,14 @@ export class ResumeStateService {
   readonly jobDescription = signal<string | null>(null);
   readonly isDirty = this._isDirty.asReadonly();
   readonly isSaving = this._isSaving.asReadonly();
+  readonly styleProposal = this._styleProposal.asReadonly();
+  readonly canUndoStyle = computed(() => this._styleUndo() !== null);
+
+  /** What the preview renders: the saved settings with any pending style proposal over them. */
+  readonly previewSettings = computed<ResumeSettings>(() => {
+    const proposal = this._styleProposal();
+    return proposal ? { ...this._settings(), ...proposal } : this._settings();
+  });
 
   readonly personalInfo = computed(() => this._resumeData().personalInfo);
 
@@ -123,6 +136,15 @@ export class ResumeStateService {
   readonly strengths = computed(() => this._resumeData().strengths);
   readonly socials = computed(() => this._resumeData().socials);
   readonly customSections = computed(() => this._resumeData().customSections ?? []);
+
+  /** What the preview and the export render: display variants over the previewed settings. */
+  readonly designSource = computed<ResumeDesignSource>(() => ({
+    personalInfo: this.displayPersonalInfo(),
+    socials: this.displaySocials(),
+    data: this._resumeData(),
+    settings: this.previewSettings(),
+    skillGroups: this.skillGroups(),
+  }));
 
   private saveSubject = new Subject<void>();
 
@@ -189,6 +211,7 @@ export class ResumeStateService {
     this._draftId.set(draft.id ?? null);
     this._draftJobId.set(draft.jobId ?? null);
     this._isDirty.set(false);
+    this.forgetStyleChanges();
   }
 
   prefillFromProfile(data: FullProfileData): void {
@@ -372,20 +395,60 @@ export class ResumeStateService {
   removeCustomSection(id: string): void { this.removeFrom('customSections', id); }
 
   // ── Settings ──────────────────────────────────────────────────────────────
+  // A hand edit ends any style proposal and its undo. Both hold whole values (all columns, all
+  // section styles) from before the edit, so applying either afterwards would silently revert it.
   updateSettings(patch: Partial<ResumeSettings>): void {
+    this.forgetStyleChanges();
+    this.writeSettings(patch);
+  }
+
+  updateLayoutColumn(column: 'leftColumn' | 'rightColumn', sections: SectionConfig[]): void {
+    this.updateSettings({ [column]: sections });
+  }
+
+  private writeSettings(patch: Partial<ResumeSettings>): void {
     this._settings.update(s => ({ ...s, ...patch }));
     this._isDirty.set(true);
   }
 
-  updateLayoutColumn(column: 'leftColumn' | 'rightColumn', sections: SectionConfig[]): void {
-    this._settings.update(s => ({ ...s, [column]: sections }));
+  // ── Style proposals ───────────────────────────────────────────────────────
+  /** Shows `patch` in the preview; nothing is saved until she accepts it. */
+  proposeStyle(patch: Partial<ResumeSettings>): void {
+    this._styleProposal.set(patch);
+  }
+
+  discardStyleProposal(): void {
+    this._styleProposal.set(null);
+  }
+
+  acceptStyleProposal(): void {
+    const proposal = this._styleProposal();
+    if (!proposal) return;
+    this._styleUndo.set(this._settings());
+    this._styleProposal.set(null);
+    this.writeSettings(proposal);
+  }
+
+  /** Puts back the settings from before the last accepted style change, and saves them. */
+  undoStyle(): void {
+    const previous = this._styleUndo();
+    if (!previous) return;
+    this._styleUndo.set(null);
+    this._settings.set(previous);
     this._isDirty.set(true);
+  }
+
+  /** The state is app-wide, so a proposal or undo must not outlive the draft it was made for. */
+  private forgetStyleChanges(): void {
+    this._styleProposal.set(null);
+    this._styleUndo.set(null);
   }
 
   resetToEmpty(): void {
     this._resumeData.set({ ...INITIAL_RESUME_DATA });
     this._settings.set({ ...INITIAL_SETTINGS });
     this._isDirty.set(false);
+    this.forgetStyleChanges();
   }
 
   publishDraft(): Observable<ResumeDraft> {

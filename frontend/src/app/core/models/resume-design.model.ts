@@ -66,6 +66,23 @@ export interface CvLayoutSpec {
   icons?: boolean;
 }
 
+/**
+ * A design's look without its content (backend `ResumeStyle`). As a patch every field is
+ * optional and a present one replaces the whole value: `hidden` is the full hidden list.
+ */
+export type ResumeStyle = Partial<Pick<ResumeDesign, 'sectionStyles' | 'mainOrder' | 'sideOrder' | 'hidden'>>
+  & { theme?: Partial<ResumeDesign['theme']> };
+
+/** The backend's answer to fitting a design to a page count. `theme` is set only when it fits. */
+export interface ResumeFit {
+  fits: boolean;
+  /** False when the CV already fit as it was. */
+  changed: boolean;
+  /** Pages of the fitting render, or of the tightest one tried when nothing fit. */
+  pages: number;
+  theme: ResumeDesign['theme'] | null;
+}
+
 export interface ResumeDesignEntry {
   title: string;
   subtitle: string;
