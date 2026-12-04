@@ -4,8 +4,6 @@ import com.autoapplicant.config.AppProperties;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +15,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Fetches job listings from Cornerstone OnDemand (CSOD) ATS career sites.
@@ -189,13 +189,13 @@ public class CornerstoneConnector extends AbstractJobSourceConnector {
         String reqId = requisitionId(req);
         if (reqId == null) return null;
 
-        String title = req.path("title").asText("");
-        String jobReqId = req.path("job_req_id").asText(reqId);
-        String city = req.path("city").asText("");
-        String country = req.path("country").asText("");
+        String title = req.path("title").asString("");
+        String jobReqId = req.path("job_req_id").asString(reqId);
+        String city = req.path("city").asString("");
+        String country = req.path("country").asString("");
         String location = city.isBlank() ? country : (country.isBlank() ? city : city + ", " + country);
-        String description = req.path("description").asText("");
-        String datePosted = req.path("date_posted").asText(req.path("created_date").asText(""));
+        String description = req.path("description").asString("");
+        String datePosted = req.path("date_posted").asString(req.path("created_date").asString(""));
 
         String jobUrl = "https://" + tenantName + ".csod.com/ux/ats/careersite/" + siteId
                 + "/app?type=job&id=" + reqId + "&c=" + tenantName;
@@ -215,8 +215,8 @@ public class CornerstoneConnector extends AbstractJobSourceConnector {
     }
 
     private static String requisitionId(JsonNode req) {
-        String reqId = req.path("req_id").asText(null);
-        return reqId != null ? reqId : req.path("id").asText(null);
+        String reqId = req.path("req_id").asString(null);
+        return reqId != null ? reqId : req.path("id").asString(null);
     }
 
     private static String guidFor(String tenantName, String reqId) {

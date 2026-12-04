@@ -7,10 +7,10 @@ import com.autoapplicant.domain.document.structured.CareerProfileForAi;
 import com.autoapplicant.domain.document.structured.TailoredCvContent;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class TailoredCvGenerator {
@@ -38,7 +38,7 @@ public class TailoredCvGenerator {
     @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
             value = "REC_CATCH_EXCEPTION",
             justification = "objectMapper.writeValueAsString and readValue throw the checked "
-                    + "JsonProcessingException; the catch also absorbs runtime failures so a "
+                    + "JacksonException; the catch also absorbs runtime failures so a "
                     + "tailoring failure falls back to the untailored master profile.")
     public TailoredCvContent generate(CareerProfileForAi source, PostingContext posting,
                                       String customInstructions, String targetLanguage,

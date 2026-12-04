@@ -9,8 +9,6 @@ import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.port.out.document.GeneratedDocumentRepositoryPort;
 import com.autoapplicant.port.out.document.WritingProfileRepositoryPort;
 import com.autoapplicant.usecase.ai.AiOperations;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +19,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class WritingProfileService implements ManageWritingProfileUseCase, AnalyzeWritingStyleUseCase {
@@ -157,14 +157,14 @@ public class WritingProfileService implements ManageWritingProfileUseCase, Analy
     }
 
     private static String text(JsonNode root, String field) {
-        String value = root.path(field).asText(null);
+        String value = root.path(field).asString(null);
         return value == null || value.isBlank() ? null : value.strip();
     }
 
     private static List<String> textList(JsonNode root, String field) {
         List<String> out = new ArrayList<>();
         root.path(field).forEach(n -> {
-            String value = n.asText(null);
+            String value = n.asString(null);
             if (value != null && !value.isBlank()) out.add(value.strip());
         });
         return out;

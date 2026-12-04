@@ -12,12 +12,12 @@ import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.port.out.document.WritingProfileRepositoryPort;
 import com.autoapplicant.usecase.document.DocumentReviewer.ReviewContext;
 import com.autoapplicant.usecase.document.DocumentReviewer.ReviewOutcome;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.ObjectMapper;
 
 /** The reviewer's response parsing and the auto-review loop, with the AI provider scripted. */
 class DocumentReviewerTest {

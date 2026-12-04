@@ -16,7 +16,6 @@ import com.autoapplicant.domain.document.PromptComposition;
 import com.autoapplicant.domain.job.Job;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.port.out.job.JobRepositoryPort;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -24,6 +23,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Many postings per CLI call, checked one by one: a call costs 15-25 s of her subscription

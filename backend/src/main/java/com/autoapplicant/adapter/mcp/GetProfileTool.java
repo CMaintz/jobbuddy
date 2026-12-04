@@ -4,11 +4,11 @@ import com.autoapplicant.domain.document.structured.CareerProfileForAi;
 import com.autoapplicant.domain.document.structured.StructuredDocumentItem;
 import com.autoapplicant.port.in.user.GetAiCareerProfileUseCase;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Her profile and the outline of her master CV, from the identity-free projection generation

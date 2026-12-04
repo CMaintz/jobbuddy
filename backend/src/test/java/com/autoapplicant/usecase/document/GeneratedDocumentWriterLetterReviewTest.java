@@ -10,7 +10,6 @@ import com.autoapplicant.domain.document.structured.LetterGateVerdict;
 import com.autoapplicant.domain.document.structured.LetterReview;
 import com.autoapplicant.domain.document.structured.StructuredDocument;
 import com.autoapplicant.port.out.document.GeneratedDocumentRepositoryPort;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +17,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The gate's verdict describes the text it judged. A re-save keeps the stored verdict, marked stale

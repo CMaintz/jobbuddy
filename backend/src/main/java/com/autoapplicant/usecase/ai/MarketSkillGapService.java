@@ -9,8 +9,6 @@ import com.autoapplicant.usecase.document.AiResponseParser;
 import com.autoapplicant.usecase.document.CareerProfileContextService;
 import com.autoapplicant.usecase.document.GenerationGuardrails;
 import com.autoapplicant.usecase.job.MarketCorpusService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -20,6 +18,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The "upskill" analysis: what skills does the market the user is actually
@@ -55,7 +55,7 @@ public class MarketSkillGapService implements AnalyzeSkillGapsUseCase {
     @Async("userAiTaskExecutor")
     @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
             value = "REC_CATCH_EXCEPTION",
-            justification = "objectMapper.readTree throws the checked JsonProcessingException; the "
+            justification = "objectMapper.readTree throws JacksonException; the "
                     + "catch also absorbs runtime failures so any analysis error fails the "
                     + "returned future rather than escaping the async executor.")
     public CompletableFuture<SkillGapReport> analyzeSkillGaps(UUID userId) {
@@ -98,18 +98,18 @@ public class MarketSkillGapService implements AnalyzeSkillGapsUseCase {
     private static SkillGapReport parseReport(JsonNode root, int jobCount) {
         List<SkillGapReport.SkillGap> gaps = new ArrayList<>();
         for (JsonNode g : root.path("gaps")) {
-            String skill = g.path("skill").asText(null);
+            String skill = g.path("skill").asString(null);
             if (skill == null || skill.isBlank()) continue;
             List<String> resources = new ArrayList<>();
-            g.path("resources").forEach(r -> resources.add(r.asText()));
+            g.path("resources").forEach(r -> resources.add(r.asString("")));
             gaps.add(new SkillGapReport.SkillGap(
                     skill,
                     g.path("demand").asInt(1),
-                    g.path("priority").asText("MEDIUM"),
-                    g.path("why").asText(null),
+                    g.path("priority").asString("MEDIUM"),
+                    g.path("why").asString(null),
                     resources));
         }
-        return new SkillGapReport(gaps, root.path("summary").asText(null), jobCount);
+        return new SkillGapReport(gaps, root.path("summary").asString(null), jobCount);
     }
 
     private static String buildPrompt(String profileJson, List<Job> jobs) {

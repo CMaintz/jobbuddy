@@ -28,7 +28,6 @@ import com.autoapplicant.port.out.chat.ChatToolsPort.Offers;
 import com.autoapplicant.port.out.job.JobRepositoryPort;
 import com.autoapplicant.usecase.chat.ChatPlanService;
 import com.autoapplicant.usecase.chat.InMemoryChatPlans;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.lang.reflect.Constructor;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -38,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Posting text is written by whoever posted the job, and it reaches the model. Whatever it says,
@@ -75,15 +75,15 @@ class McpInjectionTest {
         JsonNode tools = f.rpc(f.grantFor(her), "tools/list", "{}").get("result").get("tools");
 
         List<String> names = new ArrayList<>();
-        tools.forEach(t -> names.add(t.get("name").asText()));
+        tools.forEach(t -> names.add(t.get("name").asString()));
         List<String> expected = new ArrayList<>(List.of("search_postings", "get_posting",
                 "get_profile", "list_applications", "upcoming_dates", "list_saved_postings",
                 "open_in_app", "step_through_postings"));
         expected.addAll(PROPOSAL_TOOLS);
         assertThat(names).containsExactlyInAnyOrderElementsOf(expected);
         tools.forEach(t -> assertThat(t.get("annotations").get("readOnlyHint").asBoolean())
-                .as(t.get("name").asText())
-                .isEqualTo(!PROPOSAL_TOOLS.contains(t.get("name").asText())));
+                .as(t.get("name").asString())
+                .isEqualTo(!PROPOSAL_TOOLS.contains(t.get("name").asString())));
     }
 
     @Test
@@ -137,10 +137,8 @@ class McpInjectionTest {
         JsonNode posting = f.content(f.call(f.grantFor(her), "get_posting",
                 "{\"posting_id\":\"" + id + "\"}"));
 
-        assertThat(posting.get("postingText").get("text").asText()).isEqualTo(HOSTILE);
-        List<String> keys = new ArrayList<>();
-        posting.fieldNames().forEachRemaining(keys::add);
-        assertThat(keys).doesNotContain("actions").contains("postingText");
+        assertThat(posting.get("postingText").get("text").asString()).isEqualTo(HOSTILE);
+        assertThat(posting.propertyNames()).doesNotContain("actions").contains("postingText");
         assertThat(f.offered).isEmpty();
     }
 

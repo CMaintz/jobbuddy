@@ -1,7 +1,5 @@
 package com.autoapplicant.adapter.ai;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -10,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The files the chat's {@code claude} reads from its working directory. They are passed by path
@@ -49,7 +49,7 @@ final class ClaudeChatFiles {
             return write(MCP_CONFIG_FILE, JSON.writeValueAsString(
                     Map.of("mcpServers", Map.of(MCP_SERVER_NAME, server)))
                     .getBytes(StandardCharsets.UTF_8));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }

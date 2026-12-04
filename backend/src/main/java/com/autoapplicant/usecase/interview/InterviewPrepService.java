@@ -18,8 +18,6 @@ import com.autoapplicant.usecase.ai.AiOperations;
 import com.autoapplicant.usecase.document.AiResponseParser;
 import com.autoapplicant.usecase.document.CareerProfileContextService;
 import com.autoapplicant.usecase.document.GenerationGuardrails;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -27,6 +25,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class InterviewPrepService implements ManageInterviewQuestionsUseCase,
@@ -231,10 +231,10 @@ public class InterviewPrepService implements ManageInterviewQuestionsUseCase,
         List<InterviewQuestion> saved = new ArrayList<>();
         int order = repo.findByJobIdAndUserId(jobId, userId).size();
         for (JsonNode node : root.path("questions")) {
-            String question = node.path("question").asText(null);
+            String question = node.path("question").asString(null);
             if (question == null || question.isBlank()) continue;
             saved.add(repo.save(new InterviewQuestion(null, jobId, userId,
-                    question, node.path("category").asText("BEHAVIORAL"),
+                    question, node.path("category").asString("BEHAVIORAL"),
                     null, false, order++, null, null)));
         }
 
@@ -331,7 +331,7 @@ public class InterviewPrepService implements ManageInterviewQuestionsUseCase,
     private static List<String> textList(JsonNode root, String field) {
         List<String> out = new ArrayList<>();
         root.path(field).forEach(n -> {
-            String text = n.asText(null);
+            String text = n.asString(null);
             if (text != null && !text.isBlank()) out.add(text);
         });
         return out;
@@ -344,8 +344,8 @@ public class InterviewPrepService implements ManageInterviewQuestionsUseCase,
             JsonNode arr = objectMapper.readTree(cleaned);
             if (arr.isArray()) {
                 for (JsonNode node : arr) {
-                    String question = node.path("question").asText(null);
-                    String category = node.path("category").asText("BEHAVIORAL");
+                    String question = node.path("question").asString(null);
+                    String category = node.path("category").asString("BEHAVIORAL");
                     if (question != null && !question.isBlank()) {
                         result.add(new InterviewQuestion(null, jobId, userId,
                                 question, category, null, false, 0, null, null));

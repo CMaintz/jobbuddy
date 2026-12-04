@@ -20,8 +20,6 @@ import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
 import com.autoapplicant.usecase.skills.ImpliedSkillQueue;
 import com.autoapplicant.usecase.skills.ProfileSkillIngestion;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -32,6 +30,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 class ParseCvServiceTest {
@@ -62,7 +62,7 @@ class ParseCvServiceTest {
 
         ArgumentCaptor<JsonNode> node = ArgumentCaptor.forClass(JsonNode.class);
         verify(writer).write(eq(userId), node.capture());
-        assertThat(node.getValue().get("fullName").asText()).isEqualTo("Jane Doe");
+        assertThat(node.getValue().get("fullName").asString()).isEqualTo("Jane Doe");
         assertThat(result.userId()).isEqualTo(userId);
         assertThat(result.headline()).isEqualTo("Senior Engineer");
         assertThat(result.summary()).isEqualTo("Ten years.");

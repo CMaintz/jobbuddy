@@ -7,6 +7,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import java.util.List;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
+import org.quartz.Scheduler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -16,8 +17,8 @@ import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.DockerClientFactory;
-import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
@@ -36,7 +37,7 @@ import org.testcontainers.utility.DockerImageName;
 class CrawlerProfileContextTest {
 
     @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
             DockerImageName.parse("pgvector/pgvector:pg16").asCompatibleSubstituteFor("postgres"));
 
     static {
@@ -71,6 +72,13 @@ class CrawlerProfileContextTest {
                 .toList();
 
         assertThat(tasks).isEmpty();
+    }
+
+    @Test
+    void startsNoQuartzScheduler() {
+        // Bug: the exclude names the Spring Boot 3 class, which Boot 4 moved, so it excludes
+        // nothing and every one-shot crawl starts Quartz and its thread pool.
+        assertThat(context.getBeanProvider(Scheduler.class).getIfAvailable()).isNull();
     }
 
     @Test

@@ -5,21 +5,20 @@ import com.autoapplicant.domain.skill.EvidenceDraft;
 import com.autoapplicant.domain.skill.EvidenceGap;
 import com.autoapplicant.port.in.skills.ElicitEvidenceUseCase;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
+import com.autoapplicant.usecase.ai.AiOperations;
 import com.autoapplicant.usecase.document.AiResponseParser;
 import com.autoapplicant.usecase.document.CareerProfileContextService;
 import com.autoapplicant.usecase.document.DocumentFactGuard;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import com.autoapplicant.usecase.ai.AiOperations;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The one place a model is involved in evidence elicitation, and it is deliberately small: it
@@ -90,8 +89,8 @@ public class EvidenceElicitationService implements ElicitEvidenceUseCase {
             for (EvidenceGap gap : batch) {
                 String question = null;
                 for (JsonNode node : root.path("questions")) {
-                    if (gap.skillName().equalsIgnoreCase(node.path("skill").asText(null))) {
-                        String candidate = node.path("question").asText(null);
+                    if (gap.skillName().equalsIgnoreCase(node.path("skill").asString(null))) {
+                        String candidate = node.path("question").asString(null);
                         if (candidate != null && !candidate.isBlank()) question = candidate.strip();
                         break;
                     }
@@ -174,7 +173,7 @@ public class EvidenceElicitationService implements ElicitEvidenceUseCase {
     }
 
     private static String text(JsonNode node, String field) {
-        String value = node.path(field).asText(null);
+        String value = node.path(field).asString(null);
         return value == null || value.isBlank() || "null".equalsIgnoreCase(value) ? null : value.strip();
     }
 

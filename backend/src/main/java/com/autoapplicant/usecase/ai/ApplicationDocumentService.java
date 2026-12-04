@@ -13,8 +13,6 @@ import com.autoapplicant.usecase.document.LetterBrief;
 import com.autoapplicant.usecase.document.LetterGateLoop;
 import com.autoapplicant.usecase.document.LetterRules;
 import com.autoapplicant.usecase.document.PromptCompositionBuilder;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -23,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Generates an application document — the pipeline that turns a request into a saved
@@ -65,7 +64,7 @@ public class ApplicationDocumentService implements GenerateDocumentUseCase {
     @Async("userAiTaskExecutor")
     @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
             value = "REC_CATCH_EXCEPTION",
-            justification = "generateAndParse throws the checked JsonProcessingException; the catch "
+            justification = "generateAndParse throws JacksonException; the catch "
                     + "also absorbs runtime failures so any generation error fails the returned "
                     + "future rather than escaping the async executor.")
     public CompletableFuture<StructuredDocument> generateDocument(GenerateDocumentCommand command) {
@@ -90,8 +89,7 @@ public class ApplicationDocumentService implements GenerateDocumentUseCase {
     }
 
     /** Calls the model, sanitises and extracts the JSON object, and validates the parsed draft. */
-    private ApplicationDocumentAiResponse generateAndParse(PromptComposition composition)
-            throws JsonProcessingException {
+    private ApplicationDocumentAiResponse generateAndParse(PromptComposition composition) {
         String json = AiResponseParser.extractJsonObject(
                 AiResponseParser.sanitize(aiProvider.generateJson(composition, AiOperations.DOCUMENT_GENERATION))
                         .trim());

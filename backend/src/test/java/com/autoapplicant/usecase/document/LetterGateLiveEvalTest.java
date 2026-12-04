@@ -9,7 +9,6 @@ import com.autoapplicant.domain.document.PromptComposition;
 import com.autoapplicant.domain.document.structured.LetterGateResult;
 import com.autoapplicant.domain.document.structured.LetterGateVerdict;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -17,6 +16,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The real check behind {@link LetterGateFixtureTest}: the three fixture letters through the local

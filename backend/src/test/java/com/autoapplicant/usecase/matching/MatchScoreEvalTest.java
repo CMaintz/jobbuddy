@@ -37,8 +37,6 @@ import com.autoapplicant.port.out.user.ProfileEmbeddingRepositoryPort;
 import com.autoapplicant.port.out.user.ProfileRepositoryPort;
 import com.autoapplicant.port.out.user.WorkExperienceRepositoryPort;
 import com.autoapplicant.usecase.skills.SkillCanonicalizer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Clock;
@@ -61,6 +59,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Scores real Danish postings against a communications/GRC profile and an engineer profile, and
@@ -177,7 +177,7 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
         Map<String, MatchResult> results = resultsFor(profile);
 
         postings.forEach(p -> {
-            String id = p.get("id").asText();
+            String id = p.get("id").asString();
             if (!fit(p, profile).equals(MISMATCH)) {
                 assertThat(results.get(id).matchReasons()).as(id)
                         .noneMatch(reason -> reason.startsWith(OUT_OF_REACH));
@@ -261,7 +261,7 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
         Map<String, MatchResult> danish = resultsFor(COMMS);
         Map<String, MatchResult> english = resultsFor(COMMS_ENGLISH);
 
-        assertThat(idsWhere(p -> !p.get("set").asText().equals("unenriched"))).allSatisfy(id ->
+        assertThat(idsWhere(p -> !p.get("set").asString().equals("unenriched"))).allSatisfy(id ->
                 assertThat(english.get(id).totalScore()).as(id)
                         .isCloseTo(danish.get(id).totalScore(),
                                 Offset.offset(SAME_PROFILE_TOLERANCE)));
@@ -289,7 +289,7 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
         Map<String, Integer> scores = scores(COMMS);
 
         assertThat(MatchLabel.fromScore(highest(scores,
-                p -> fit(p, COMMS).equals(GOOD) && p.get("kind").asText().equals("comms"))))
+                p -> fit(p, COMMS).equals(GOOD) && p.get("kind").asString().equals("comms"))))
                 .isEqualTo(MatchLabel.EXCELLENT);
     }
 
@@ -314,7 +314,7 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
      */
     private Predicate<JsonNode> clearMismatches(String profile) {
         Set<String> ownField = profile.equals(COMMS) ? COMMS_FIELD : ENGINEER_FIELD;
-        return p -> fit(p, profile).equals(MISMATCH) && !ownField.contains(p.get("kind").asText());
+        return p -> fit(p, profile).equals(MISMATCH) && !ownField.contains(p.get("kind").asString());
     }
 
     private int lowest(Map<String, Integer> scores, String profile, String label) {
@@ -329,13 +329,13 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
     private List<Integer> scoresWhere(Map<String, Integer> scores, Predicate<JsonNode> which) {
         List<Integer> out = new ArrayList<>();
         postings.forEach(p -> {
-            if (which.test(p)) out.add(scores.get(p.get("id").asText()));
+            if (which.test(p)) out.add(scores.get(p.get("id").asString()));
         });
         return out;
     }
 
     private static String fit(JsonNode posting, String profile) {
-        return posting.get("fit").get(profile).asText();
+        return posting.get("fit").get(profile).asString();
     }
 
     /** Each posting's score on main, frozen in {@code main-scores.json}. */
@@ -346,7 +346,7 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
     private List<String> idsWhere(Predicate<JsonNode> which) {
         List<String> out = new ArrayList<>();
         postings.forEach(p -> {
-            if (which.test(p)) out.add(p.get("id").asText());
+            if (which.test(p)) out.add(p.get("id").asString());
         });
         return out;
     }
@@ -358,11 +358,11 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
         resultsFor(profileKey).forEach((id, result) -> scores.put(id, result.totalScore()));
         StringBuilder table = new StringBuilder(System.lineSeparator()).append(profileKey)
                 .append(": set | fit | main | score | posting").append(System.lineSeparator());
-        postings.forEach(p -> table.append(p.get("set").asText()).append(" | ")
+        postings.forEach(p -> table.append(p.get("set").asString()).append(" | ")
                 .append(fit(p, profileKey)).append(" | ")
-                .append(main.get(p.get("id").asText()).asInt()).append(" | ")
-                .append(scores.get(p.get("id").asText())).append(" | ")
-                .append(p.get("id").asText()).append(System.lineSeparator()));
+                .append(main.get(p.get("id").asString()).asInt()).append(" | ")
+                .append(scores.get(p.get("id").asString())).append(" | ")
+                .append(p.get("id").asString()).append(System.lineSeparator()));
         System.out.println(table);
         return scores;
     }
@@ -374,7 +374,7 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
         List<Job> jobs = new ArrayList<>();
         for (JsonNode p : postings) {
             Job job = toJob(p);
-            idsByJob.put(job.id(), p.get("id").asText());
+            idsByJob.put(job.id(), p.get("id").asString());
             jobs.add(job);
         }
         MatchingService service = serviceFor(userId, profile, jobs);
@@ -389,7 +389,7 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
             throws IOException {
         ProfileRepositoryPort profiles = mock(ProfileRepositoryPort.class);
         when(profiles.findByUserId(userId)).thenReturn(Optional.of(new Profile(UUID.randomUUID(),
-                userId, profile.get("headline").asText(), profile.get("summary").asText(),
+                userId, profile.get("headline").asString(), profile.get("summary").asString(),
                 null, List.of(), List.of(), null, null, null, null, null, null, null)));
         ProfileSkillRepositoryPort skills = mock(ProfileSkillRepositoryPort.class);
         when(skills.findByUserId(userId)).thenReturn(skillRows(userId, profile.get("skills")));
@@ -439,14 +439,14 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
     private static List<ParsedSkillSuggestion> suggestionRows(UUID userId, JsonNode rows) {
         List<ParsedSkillSuggestion> out = new ArrayList<>();
         rows.forEach(r -> out.add(new ParsedSkillSuggestion(UUID.randomUUID(), userId,
-                r.get("skill").asText(), SkillNames.normalize(r.get("skill").asText()),
-                r.get("because").asText(), ParsedSkillSuggestion.Source.ADJACENT)));
+                r.get("skill").asString(), SkillNames.normalize(r.get("skill").asString()),
+                r.get("because").asString(), ParsedSkillSuggestion.Source.ADJACENT)));
         return out;
     }
 
     private static List<ProfileSkill> skillRows(UUID userId, JsonNode names) {
         List<ProfileSkill> rows = new ArrayList<>();
-        names.forEach(n -> rows.add(new ProfileSkill(UUID.randomUUID(), userId, n.asText(),
+        names.forEach(n -> rows.add(new ProfileSkill(UUID.randomUUID(), userId, n.asString(),
                 null, null, null, false, 0, null)));
         return rows;
     }
@@ -454,7 +454,7 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
     private static List<Education> educationRows(UUID userId, JsonNode rows) {
         List<Education> out = new ArrayList<>();
         rows.forEach(e -> out.add(new Education(UUID.randomUUID(), userId, null,
-                e.get("degree").asText(), e.get("field").asText(), null, null, null, null, 0,
+                e.get("degree").asString(), e.get("field").asString(), null, null, null, null, 0,
                 null, null, List.of())));
         return out;
     }
@@ -462,18 +462,18 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
     private static List<WorkExperience> experienceRows(UUID userId, JsonNode rows) {
         List<WorkExperience> out = new ArrayList<>();
         rows.forEach(e -> out.add(new WorkExperience(UUID.randomUUID(), userId,
-                e.get("company").asText(), e.get("title").asText(), null,
-                e.get("description").asText(), LocalDate.parse(e.get("start").asText()),
-                e.get("end").isNull() ? null : LocalDate.parse(e.get("end").asText()),
+                e.get("company").asString(), e.get("title").asString(), null,
+                e.get("description").asString(), LocalDate.parse(e.get("start").asString()),
+                e.get("end").isNull() ? null : LocalDate.parse(e.get("end").asString()),
                 e.get("end").isNull(), List.of(), List.of(), 0, null, null, List.of())));
         return out;
     }
 
     private static Job toJob(JsonNode p) {
-        return Job.builder().id(UUID.randomUUID()).url("https://example.com/" + p.get("id").asText())
-                .title(p.get("title").asText()).isActive(true)
-                .descriptionClean(p.path("description").asText(null))
-                .jobCategory(JobCategory.valueOf(p.get("jobCategory").asText()))
+        return Job.builder().id(UUID.randomUUID()).url("https://example.com/" + p.get("id").asString())
+                .title(p.get("title").asString()).isActive(true)
+                .descriptionClean(p.path("description").asString(null))
+                .jobCategory(JobCategory.valueOf(p.get("jobCategory").asString()))
                 .technologies(strings(p.get("technologies"))).skills(strings(p.get("skills")))
                 .requiredSkills(strings(p.get("requiredSkills")))
                 .preferredSkills(strings(p.get("preferredSkills")))
@@ -483,15 +483,15 @@ class MatchScoreEvalTest extends PostgresIntegrationTest {
 
     private static List<JobRequirement> requirements(JsonNode array) {
         List<JobRequirement> out = new ArrayList<>();
-        array.forEach(r -> out.add(new JobRequirement(r.get("text").asText(),
-                RequirementTier.parse(r.get("tier").asText()),
-                RequirementKind.parse(r.get("kind").asText()), null)));
+        array.forEach(r -> out.add(new JobRequirement(r.get("text").asString(),
+                RequirementTier.parse(r.get("tier").asString()),
+                RequirementKind.parse(r.get("kind").asString()), null)));
         return out;
     }
 
     private static List<String> strings(JsonNode array) {
         List<String> out = new ArrayList<>();
-        array.forEach(n -> out.add(n.asText()));
+        array.forEach(n -> out.add(n.asString()));
         return out;
     }
 

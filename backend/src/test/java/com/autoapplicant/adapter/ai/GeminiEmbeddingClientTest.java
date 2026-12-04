@@ -3,8 +3,6 @@ package com.autoapplicant.adapter.ai;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -14,6 +12,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 class GeminiEmbeddingClientTest {
 
@@ -67,9 +67,9 @@ class GeminiEmbeddingClientTest {
         assertThat(requests).hasSize(2);
         for (JsonNode request : requests) {
             assertThat(request.get("outputDimensionality").asInt()).isEqualTo(1536);
-            assertThat(request.get("model").asText()).isEqualTo("models/" + MODEL);
+            assertThat(request.get("model").asString()).isEqualTo("models/" + MODEL);
         }
-        assertThat(requests.get(1).at("/content/parts/0/text").asText()).isEqualTo("anden");
+        assertThat(requests.get(1).at("/content/parts/0/text").asString()).isEqualTo("anden");
         assertThat(vectors).hasSize(2);
         assertThat(vectors.get(1)).hasSize(1536).startsWith(2f);
     }

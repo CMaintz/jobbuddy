@@ -16,7 +16,6 @@ import com.autoapplicant.port.out.interview.InterviewQuestionRepositoryPort;
 import com.autoapplicant.port.out.job.JobRepositoryPort;
 import com.autoapplicant.port.out.user.InterviewStoryRepositoryPort;
 import com.autoapplicant.usecase.document.CareerProfileContextService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,6 +25,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * There is one set of interview questions per job, and the mock interview asks that set.

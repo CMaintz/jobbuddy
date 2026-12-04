@@ -10,14 +10,14 @@ import com.autoapplicant.domain.job.Job;
 import com.autoapplicant.port.in.document.RecheckLetterUseCase;
 import com.autoapplicant.port.out.document.GeneratedDocumentRepositoryPort;
 import com.autoapplicant.port.out.job.JobRepositoryPort;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Gates a saved letter again. One verdict and no rewrite: after an edit the text is the user's,
@@ -92,7 +92,7 @@ public class LetterRecheckService implements RecheckLetterUseCase {
         }
         try {
             return objectMapper.readValue(row.structuredContent(), StructuredDocument.class);
-        } catch (JsonProcessingException unreadable) {
+        } catch (JacksonException unreadable) {
             throw new IllegalStateException("This letter's stored structure cannot be read", unreadable);
         }
     }

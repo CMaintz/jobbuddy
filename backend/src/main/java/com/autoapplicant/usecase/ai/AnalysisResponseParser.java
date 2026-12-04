@@ -4,14 +4,13 @@ import com.autoapplicant.domain.ai.AiAnalysisResult;
 import com.autoapplicant.domain.ai.AnalysisDimensions;
 import com.autoapplicant.domain.ai.RiskAssessment;
 import com.autoapplicant.usecase.document.AiResponseParser;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Pure, deterministic parser for the AI CV-analysis JSON response. The mapping (dimensions, server-side score weighting, risk block)
@@ -41,7 +40,7 @@ public class AnalysisResponseParser {
                     : Math.max(0, Math.min(100, node.path("score").asInt(0)));
 
             return new AiAnalysisResult(stringList(node, "suggestions"), score, response,
-                    node.path("summary").asText(null),
+                    node.path("summary").asString(null),
                     stringList(node, "strengths"), stringList(node, "gaps"),
                     dimensions, parseRisk(node.path("risk")));
         } catch (Exception e) {
@@ -53,7 +52,7 @@ public class AnalysisResponseParser {
     /** Collects a JSON array field into a list of its element texts, preserving order. */
     private static List<String> stringList(JsonNode node, String field) {
         List<String> values = new ArrayList<>();
-        node.path(field).forEach(element -> values.add(element.asText()));
+        node.path(field).forEach(element -> values.add(element.asString("")));
         return values;
     }
 
@@ -62,19 +61,19 @@ public class AnalysisResponseParser {
         if (node == null || !node.isObject()) return null;
         List<RiskAssessment.RiskSignal> signals = new ArrayList<>();
         for (JsonNode s : node.path("signals")) {
-            String label = s.path("label").asText(null);
+            String label = s.path("label").asString(null);
             if (label == null || label.isBlank()) continue;
             signals.add(new RiskAssessment.RiskSignal(
-                    label, s.path("severity").asText("LOW"), s.path("note").asText(null)));
+                    label, s.path("severity").asString("LOW"), s.path("note").asString(null)));
         }
         return new RiskAssessment(
-                enumOrDefault(node.path("legitimacy").asText(null),
+                enumOrDefault(node.path("legitimacy").asString(null),
                         RiskAssessment.Legitimacy.class, RiskAssessment.Legitimacy.NOT_ASSESSED),
-                node.path("legitimacyNote").asText(null),
+                node.path("legitimacyNote").asString(null),
                 signals,
-                enumOrDefault(node.path("compensationReliability").asText(null),
+                enumOrDefault(node.path("compensationReliability").asString(null),
                         RiskAssessment.CompensationReliability.class, RiskAssessment.CompensationReliability.UNKNOWN),
-                node.path("compensationNote").asText(null));
+                node.path("compensationNote").asString(null));
     }
 
     private static <E extends Enum<E>> E enumOrDefault(String value, Class<E> type, E fallback) {
@@ -93,8 +92,8 @@ public class AnalysisResponseParser {
                 intOrNull(node, "experience"),
                 intOrNull(node, "cultureFit"),
                 intOrNull(node, "careerAlignment"),
-                node.path("location").asText(null),
-                node.path("locationNote").asText(null));
+                node.path("location").asString(null),
+                node.path("locationNote").asString(null));
     }
 
     private static Integer intOrNull(JsonNode node, String field) {

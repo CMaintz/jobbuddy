@@ -1,14 +1,13 @@
 package com.autoapplicant.usecase.job;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.autoapplicant.domain.job.Job;
 import com.autoapplicant.domain.job.JobContact;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Contact extraction driven with the shapes a model actually returns, including the ones the
