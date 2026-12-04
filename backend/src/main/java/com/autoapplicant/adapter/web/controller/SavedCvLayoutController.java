@@ -59,7 +59,7 @@ public class SavedCvLayoutController {
     @Operation(summary = "Rename a saved CV layout or replace its spec")
     @PatchMapping("/{id}")
     public SavedCvLayoutResponse update(@PathVariable UUID id, @RequestBody SavedCvLayoutRequest req) {
-        var saved = useCase.update(secCtx.getCurrentUserId(), id, req.name(), req.spec());
+        ManageSavedCvLayoutsUseCase.Listed saved = useCase.update(secCtx.getCurrentUserId(), id, req.name(), req.spec());
         return SavedCvLayoutResponse.of(saved.layout(), saved.usable());
     }
 
