@@ -20,3 +20,13 @@ Only reachable through Server-Sent Events with fragment rendering; the backend h
 SseEmitter, event streams or view rendering. Same fix path as GHSA-pc63-qcmh-9cmg
 (Spring Framework 7.0.9 / Spring Boot 4, no open-source 6.2.x patch). Remove with it.
 """
+
+[[IgnoredVulns]]
+id = "GHSA-549f-4rpc-3rw9"
+ignoreUntil = 2027-01-06T00:00:00Z
+reason = """
+spring-web XSS through EscapedErrors, which wraps binding errors for server-rendered
+form views (JSP/FreeMarker RequestContext). The backend renders no views and never
+uses EscapedErrors; errors go out as JSON. Same fix path as GHSA-pc63-qcmh-9cmg
+(Spring Framework 7.0.9 / Spring Boot 4, no open-source 6.2.x patch). Remove with it.
+"""
