@@ -1,9 +1,9 @@
 package com.autoapplicant.domain.job;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.Test;
-
 import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The frontend reads {@code job.isActive} to grey out closed postings and to hide the

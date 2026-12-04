@@ -8,8 +8,6 @@ import com.autoapplicant.domain.job.JobText;
 import com.autoapplicant.domain.job.RequirementKind;
 import com.autoapplicant.domain.job.RequirementTier;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -18,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Enriches one posting with an AI summary and structured fields. A collaborator shared by use
@@ -92,7 +92,7 @@ public class JobEnrichmentService {
     @SuppressWarnings("unchecked")
     @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
             value = "REC_CATCH_EXCEPTION",
-            justification = "objectMapper.readValue throws the checked JsonProcessingException; the "
+            justification = "objectMapper.readValue throws JacksonException; the "
                     + "catch also absorbs runtime failures (bad casts on untrusted model output) "
                     + "so a malformed response returns the un-enriched job.")
     // Package-private so the contact-extraction rules can be driven with realistic model

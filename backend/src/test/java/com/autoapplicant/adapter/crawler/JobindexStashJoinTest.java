@@ -2,7 +2,6 @@ package com.autoapplicant.adapter.crawler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -11,6 +10,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A Jobindex posting gets its company from the search page's Stash blob, joined on the tid in
@@ -35,9 +35,9 @@ class JobindexStashJoinTest {
         String tid = JobindexConnector.extractTid(connector.extractRssLink(Objects.requireNonNull(item)));
 
         JsonNode entry = stash.findParents("tid").stream()
-                .filter(result -> result.path("tid").asText().equals(tid))
+                .filter(result -> result.path("tid").asString().equals(tid))
                 .findFirst().orElseThrow(() -> new AssertionError("no Stash entry for tid " + tid));
-        assertThat(entry.path("company").path("name").asText()).isEqualTo("Whiteaway Group");
+        assertThat(entry.path("company").path("name").asString()).isEqualTo("Whiteaway Group");
     }
 
     private static String fixture(String name) throws IOException {

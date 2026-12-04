@@ -4,12 +4,12 @@ import com.autoapplicant.adapter.persistence.entity.CustomSectionsEntity;
 import com.autoapplicant.adapter.persistence.repository.CustomSectionsJpaRepository;
 import com.autoapplicant.domain.user.CustomSection;
 import com.autoapplicant.port.out.user.CustomSectionRepositoryPort;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class CustomSectionsPersistenceAdapter implements CustomSectionRepositoryPort {

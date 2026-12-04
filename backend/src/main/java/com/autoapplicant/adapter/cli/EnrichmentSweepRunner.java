@@ -1,5 +1,6 @@
 package com.autoapplicant.adapter.cli;
 
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -39,9 +40,8 @@ public class EnrichmentSweepRunner implements OneShotCommand {
 
     @Override
     public void run(ApplicationArguments args) {
-        int limit = args.containsOption("enrich.limit")
-                ? Integer.parseInt(args.getOptionValues("enrich.limit").get(0))
-                : Integer.MAX_VALUE;
+        List<String> limits = args.getOptionValues("enrich.limit");
+        int limit = limits == null ? Integer.MAX_VALUE : Integer.parseInt(limits.get(0));
 
         boolean enriched = drainer.drainEnrichment(limit);
         boolean embedded = drainer.drainEmbedding();

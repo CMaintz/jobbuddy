@@ -3,12 +3,12 @@ package com.autoapplicant.adapter.mcp;
 import com.autoapplicant.domain.chat.PlanItem;
 import com.autoapplicant.domain.chat.ProposedChange;
 import com.autoapplicant.port.in.chat.ProposeChatPlanUseCase;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Proposes a tailored CV and cover letter for each of several postings, as one plan she can

@@ -2,8 +2,8 @@ package com.autoapplicant.adapter.mcp;
 
 import com.autoapplicant.domain.chat.ChatAction;
 import com.autoapplicant.port.in.chat.ResolveChatActionUseCase;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A tool that offers her a button. The model never navigates or acts: the server checks what it

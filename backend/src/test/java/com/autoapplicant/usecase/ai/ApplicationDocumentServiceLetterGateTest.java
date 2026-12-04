@@ -18,12 +18,12 @@ import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.document.DocumentReviewer;
 import com.autoapplicant.usecase.document.LetterBrief;
 import com.autoapplicant.usecase.document.LetterGateLoop;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The pipeline order for a letter: draft with its needs, review against the needs, gate, then the

@@ -2,10 +2,10 @@ package com.autoapplicant.adapter.mcp;
 
 import com.autoapplicant.domain.chat.ChatAction;
 import com.autoapplicant.domain.chat.ChatAction.Kind;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Reads the button a call to {@code open_in_app} or {@code step_through_postings} asks for. What

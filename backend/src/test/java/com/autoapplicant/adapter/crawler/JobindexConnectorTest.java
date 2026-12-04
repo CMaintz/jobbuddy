@@ -6,11 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.autoapplicant.adapter.crawler.JobindexConnector.StashMeta;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Instant;
 import java.time.LocalDate;
 import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Fixtures are the real jobindex.dk RSS feed and search page, trimmed to two postings each;
@@ -48,7 +48,7 @@ class JobindexConnectorTest {
 
         StashMeta meta = JobindexConnector.toStashMeta(results.get(1));
 
-        assertThat(results.get(1).path("tid").asText()).isEqualTo("h1711203");
+        assertThat(results.get(1).path("tid").asString()).isEqualTo("h1711203");
         assertThat(meta.deadline()).isEqualTo(LocalDate.of(2026, 11, 14));
         assertThat(meta.companyName()).isEqualTo("Haderslev Kommune");
         assertThat(meta.companyHomeUrl()).isEqualTo("https://www.haderslev.dk/forside/");

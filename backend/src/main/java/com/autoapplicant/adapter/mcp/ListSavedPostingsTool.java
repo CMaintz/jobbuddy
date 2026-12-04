@@ -4,11 +4,11 @@ import com.autoapplicant.domain.job.IgnoredJob;
 import com.autoapplicant.port.in.job.GetIgnoredJobsUseCase;
 import com.autoapplicant.port.in.job.GetJobByIdUseCase;
 import com.autoapplicant.port.in.job.GetSavedJobsUseCase;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /** The postings she saved, or the ones she chose to ignore. */
 @Component

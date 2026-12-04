@@ -4,9 +4,9 @@ import com.autoapplicant.domain.chat.ChatPlan;
 import com.autoapplicant.domain.chat.ProposalRefusedException;
 import com.autoapplicant.domain.chat.ProposedChange;
 import com.autoapplicant.port.in.chat.ProposeChatPlanUseCase;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A tool that proposes a change to her data. Posting text reaches the model, so the model may be

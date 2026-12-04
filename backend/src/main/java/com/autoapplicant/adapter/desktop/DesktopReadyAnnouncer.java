@@ -9,7 +9,8 @@ import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.boot.web.context.WebServerApplicationContext;
+import org.springframework.boot.web.server.WebServer;
+import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
@@ -53,20 +54,30 @@ public class DesktopReadyAnnouncer {
     /** After startup work (the local user included) is done, so the UI can load straight away. */
     @EventListener
     public void announce(ApplicationReadyEvent event) {
-        // No web server (a MockMvc test context) means nothing to connect to, so nothing to say.
-        if (!(event.getApplicationContext() instanceof WebServerApplicationContext web)) {
+        WebServer server = webServerOf(event);
+        if (server == null) {
             return;
         }
         Optional<MissingKey> missing = missingKey.get();
-        // Straight to stdout rather than through logback: a log pattern would wrap the line, and
-        // the shell matches it exactly.
         if (missing.isPresent()) {
-            out.println(MISSING_KEY_PREFIX + missing.get().provider());
-            out.flush();
+            say(MISSING_KEY_PREFIX + missing.get().provider());
             exit.accept(FAILED);
             return;
         }
-        out.println(READY_PREFIX + web.getWebServer().getPort());
+        say(READY_PREFIX + server.getPort());
+    }
+
+    // Straight to stdout rather than through logback: a log pattern would wrap the line, and the
+    // shell matches it exactly.
+    private void say(String line) {
+        out.println(line);
         out.flush();
+    }
+
+    /** Null without a web server (a MockMvc test context): nothing to connect to, so nothing to say. */
+    private static WebServer webServerOf(ApplicationReadyEvent event) {
+        return event.getApplicationContext() instanceof WebServerApplicationContext web
+                ? web.getWebServer()
+                : null;
     }
 }

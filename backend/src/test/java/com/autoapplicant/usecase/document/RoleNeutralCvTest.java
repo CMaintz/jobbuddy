@@ -26,7 +26,6 @@ import com.autoapplicant.port.out.user.ProjectRepositoryPort;
 import com.autoapplicant.port.out.user.SpokenLanguageRepositoryPort;
 import com.autoapplicant.port.out.user.WorkExperienceRepositoryPort;
 import com.autoapplicant.usecase.skills.SkillCanonicalizer;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -38,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * A communications and GRC profile, run through the real seeded taxonomy and the CV assembler.

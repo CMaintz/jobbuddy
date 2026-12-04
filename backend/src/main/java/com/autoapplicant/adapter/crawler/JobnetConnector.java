@@ -3,15 +3,15 @@ package com.autoapplicant.adapter.crawler;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.jsoup.Jsoup;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Fetches job ads from Jobnet.dk — the Danish public employment portal.
@@ -66,7 +66,7 @@ public class JobnetConnector extends AbstractJobSourceConnector {
 
             int newOnPage = 0;
             for (JsonNode ad : jobAds) {
-                String id = ad.path("jobAdId").asText(null);
+                String id = ad.path("jobAdId").asString(null);
                 if (id == null || id.isBlank()) continue;
                 if (config.isKnownGuid().test(id)) {
                     config.onKnownJobSeen().accept(id);
@@ -113,22 +113,21 @@ public class JobnetConnector extends AbstractJobSourceConnector {
     /**
      * Maps a search card plus its detail response; detail fields win and the card fills gaps.
      *
-     * @throws JsonProcessingException when the detail body is not JSON
+     * @throws JacksonException when the detail body is not JSON
      */
-    RawJobData toRawJobData(String id, JsonNode searchAd, String detailJson)
-            throws JsonProcessingException {
+    RawJobData toRawJobData(String id, JsonNode searchAd, String detailJson) {
         JsonNode detail = objectMapper.readTree(detailJson);
 
-        String title = detail.path("title").asText(searchAd.path("title").asText(""));
+        String title = detail.path("title").asString(searchAd.path("title").asString(""));
         String employer = detail.path("employer").path("name")
-                .asText(searchAd.path("hiringOrgName").asText(""));
+                .asString(searchAd.path("hiringOrgName").asString(""));
         String city = detail.path("job").path("address").path("city")
-                .asText(searchAd.path("municipality").asText(""));
-        String body = detail.path("body").asText("");
+                .asString(searchAd.path("municipality").asString(""));
+        String body = detail.path("body").asString("");
 
         LocalDate deadline = parseDeadline(
-                detail.path("application").path("deadlineDate").asText(null),
-                searchAd.path("applicationDeadline").asText(null));
+                detail.path("application").path("deadlineDate").asString(null),
+                searchAd.path("applicationDeadline").asString(null));
 
         // Minimal HTML wrapper so TextCleaningService/enrichment treat it like any crawled page.
         StringBuilder html = new StringBuilder("<html><head><title>")
@@ -140,13 +139,13 @@ public class JobnetConnector extends AbstractJobSourceConnector {
         html.append("</p>").append(body).append("</body></html>");
 
         List<String> categories = new ArrayList<>();
-        String occupation = searchAd.path("occupation").asText(null);
+        String occupation = searchAd.path("occupation").asString(null);
         if (occupation != null && !occupation.isBlank()) categories.add(occupation);
-        String label = detail.path("job").path("preferredLabelDa").asText(null);
+        String label = detail.path("job").path("preferredLabelDa").asString(null);
         if (label != null && !label.isBlank() && !categories.contains(label)) categories.add(label);
 
         Instant postedAt = parsePostedAt(detail.path("publicationDateTime")
-                .asText(searchAd.path("publicationDate").asText(null)));
+                .asString(searchAd.path("publicationDate").asString(null)));
 
         return new RawJobData(
                 JobSource.JOBNET, id, String.format(PUBLIC_URL, id),

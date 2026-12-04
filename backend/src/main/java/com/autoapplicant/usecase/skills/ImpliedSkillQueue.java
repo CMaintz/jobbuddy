@@ -1,19 +1,17 @@
 package com.autoapplicant.usecase.skills;
 
-import com.autoapplicant.domain.skill.SkillNames;
 import com.autoapplicant.domain.skill.ParsedSkillSuggestion;
+import com.autoapplicant.domain.skill.SkillNames;
 import com.autoapplicant.port.out.skills.ParsedSkillSuggestionRepositoryPort;
-import com.fasterxml.jackson.databind.JsonNode;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
-
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Files the skills a parsed document demonstrates without naming, as questions for the user.
@@ -94,7 +92,7 @@ public class ImpliedSkillQueue {
     private static String text(JsonNode node, String field) {
         JsonNode child = node.get(field);
         if (child == null || child.isNull()) return null;
-        String value = child.asText();
+        String value = child.asString("");
         return value != null && !value.isBlank() ? value : null;
     }
 

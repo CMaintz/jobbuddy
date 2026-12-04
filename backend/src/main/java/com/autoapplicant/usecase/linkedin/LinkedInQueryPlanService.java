@@ -1,30 +1,30 @@
 package com.autoapplicant.usecase.linkedin;
 
-import com.autoapplicant.domain.linkedin.LinkedInQueryPlan;
 import com.autoapplicant.domain.document.PromptComposition;
+import com.autoapplicant.domain.linkedin.LinkedInQueryPlan;
+import com.autoapplicant.domain.skill.ProfileSkill;
 import com.autoapplicant.domain.user.Profile;
 import com.autoapplicant.port.in.linkedin.GenerateLinkedInQueryPlanUseCase;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.port.out.linkedin.LinkedInQueryPlanRepositoryPort;
-import com.autoapplicant.port.out.user.ProfileRepositoryPort;
 import com.autoapplicant.port.out.skills.ProfileSkillRepositoryPort;
-import com.autoapplicant.domain.skill.ProfileSkill;
+import com.autoapplicant.port.out.user.ProfileRepositoryPort;
 import com.autoapplicant.usecase.document.AiResponseParser;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Turns a candidate profile into a breadth-appropriate set of LinkedIn search
@@ -82,7 +82,7 @@ public class LinkedInQueryPlanService implements GenerateLinkedInQueryPlanUseCas
         List<LinkedInQueryPlan> current = new ArrayList<>();
         for (Profile profile : profileRepo.findAll()) {
             try {
-                var existing = planRepo.findByUserId(profile.userId());
+                Optional<LinkedInQueryPlan> existing = planRepo.findByUserId(profile.userId());
                 boolean stale = existing.isEmpty()
                         || existing.get().keywords().isEmpty()
                         || existing.get().generatedAt() == null
@@ -147,7 +147,7 @@ public class LinkedInQueryPlanService implements GenerateLinkedInQueryPlanUseCas
         Set<String> seen = new LinkedHashSet<>();
         List<String> out = new ArrayList<>();
         for (JsonNode k : root.path("keywords")) {
-            String term = k.asText("").trim();
+            String term = k.asString("").trim();
             if (term.isEmpty()) continue;
             if (seen.add(term.toLowerCase())) {
                 out.add(term);
