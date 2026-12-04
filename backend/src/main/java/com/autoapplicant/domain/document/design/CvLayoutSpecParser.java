@@ -112,7 +112,7 @@ final class CvLayoutSpecParser {
     }
 
     /** One JSON object of the spec, with the keys it may hold. An absent object reads as empty. */
-    private record Obj(String path, Map<String, ?> values) {
+    private record Obj(String path, Map<?, ?> values) {
 
         Obj(String path, Object raw, Set<String> allowed) {
             this(path, asMap(path, raw));
@@ -122,12 +122,10 @@ final class CvLayoutSpecParser {
             }
         }
 
-        private static Map<String, ?> asMap(String path, Object raw) {
+        private static Map<?, ?> asMap(String path, Object raw) {
             if (raw == null) return Map.of();
             if (raw instanceof Map<?, ?> map) {
-                @SuppressWarnings("unchecked")
-                Map<String, ?> typed = (Map<String, ?>) map;
-                return typed;
+                return map;
             }
             throw invalid(path, "is not an object");
         }
