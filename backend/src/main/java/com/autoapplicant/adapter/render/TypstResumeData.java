@@ -1,6 +1,7 @@
 package com.autoapplicant.adapter.render;
 
 import com.autoapplicant.adapter.render.TypstRichText.Block;
+import com.autoapplicant.domain.document.design.CvLayoutSpec;
 import com.autoapplicant.domain.document.design.ResumeDesign;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +16,9 @@ import java.util.function.Function;
  * the default, an unbundled font to its stand-in, and numbers are clamped to what the builder's
  * own controls can produce. Text is ATS-normalized because the PDF text layer is what parsers read.
  * Icon keys pass as they come: resume.typ only looks them up in its own icon set.
+ *
+ * <p>The custom layout's spec is the exception to falling back: it is refused outright when it
+ * leaves the vocabulary (see {@link CvLayoutSpec#parse}), and only the custom layout gets one.
  */
 record TypstResumeData(
         String layout,
@@ -37,10 +41,12 @@ record TypstResumeData(
         List<String> main,
         List<String> side,
         List<String> hidden,
-        Map<String, SectionStyle> sectionStyles) {
+        Map<String, SectionStyle> sectionStyles,
+        CvLayoutSpec layoutSpec) {
 
+    private static final String CUSTOM_LAYOUT = "custom";
     private static final Set<String> LAYOUTS =
-            Set.of("classic", "modern", "modern-2col", "minimal", "executive", "creative");
+            Set.of("classic", "modern", "modern-2col", "minimal", "executive", "creative", CUSTOM_LAYOUT);
     private static final String DEFAULT_LAYOUT = "classic";
     private static final String DEFAULT_COLOR = "#18324a";
     private static final String DEFAULT_TEXT = "#1f2937";
@@ -95,6 +101,8 @@ record TypstResumeData(
 
     /** @param photoPath the staged photo's name inside the workspace root, or null */
     static TypstResumeData from(ResumeDesign design, String photoPath) {
+        String layout = oneOf(design.layout(), LAYOUTS, DEFAULT_LAYOUT);
+        CvLayoutSpec spec = CUSTOM_LAYOUT.equals(layout) ? CvLayoutSpec.parse(design.layoutSpec()) : null;
         ResumeDesign.Theme theme = design.theme() != null
                 ? design.theme()
                 : new ResumeDesign.Theme(null, null, null, null, null, null);
@@ -103,15 +111,9 @@ record TypstResumeData(
                 ? design.person()
                 : new ResumeDesign.Person(null, null, null, null, null);
         return new TypstResumeData(
-                oneOf(design.layout(), LAYOUTS, DEFAULT_LAYOUT),
+                layout,
                 "Letter".equalsIgnoreCase(design.pageSize()) ? "letter" : "a4",
-                new Theme(
-                        colorOr(theme.color(), DEFAULT_COLOR),
-                        colorOr(theme.textColor(), DEFAULT_TEXT),
-                        TypstFonts.bundled(theme.font(), TypstFonts.INTER),
-                        SCALE.clamp(theme.scale()),
-                        LINE.clamp(theme.lineSpacing()),
-                        SECTION_GAP.clamp(theme.sectionSpacing())),
+                theme(theme, spec),
                 new Photo(photoPath, oneOf(photo.shape(), SHAPES, "circle"),
                         photo.size() != null ? PHOTO.clamp(photo.size()) : null,
                         oneOf(photo.placement(), PLACEMENTS, null)),
@@ -136,7 +138,21 @@ record TypstResumeData(
                 texts(design.mainOrder()),
                 texts(design.sideOrder()),
                 texts(design.hidden()),
-                sectionStyles(design.sectionStyles()));
+                sectionStyles(design.sectionStyles()),
+                spec);
+    }
+
+    /**
+     * The spec's palette and text scale go into the theme rather than to the layout, because every
+     * helper in resume.typ reads its colours and sizes from the theme.
+     */
+    private static Theme theme(ResumeDesign.Theme theme, CvLayoutSpec spec) {
+        String accent = spec != null && spec.palette().accent() != null ? spec.palette().accent() : theme.color();
+        String text = spec != null && spec.palette().text() != null ? spec.palette().text() : theme.textColor();
+        double scale = SCALE.clamp(theme.scale()) * (spec != null ? spec.typography().scale() : 1);
+        return new Theme(colorOr(accent, DEFAULT_COLOR), colorOr(text, DEFAULT_TEXT),
+                TypstFonts.bundled(theme.font(), TypstFonts.INTER), scale, LINE.clamp(theme.lineSpacing()),
+                SECTION_GAP.clamp(theme.sectionSpacing()));
     }
 
     private static Entry entry(ResumeDesign.Entry e) {

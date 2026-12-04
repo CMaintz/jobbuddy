@@ -75,5 +75,6 @@ export function toResumeDesign(src: ResumeDesignSource, t: (key: string) => stri
     sectionStyles: Object.fromEntries(Object.entries(settings.sectionTypography ?? {}).map(([id, s]) => [id, {
       font: s.fontFamily, bold: s.bold, italic: s.italic, color: s.color, scale: s.sizeScale,
     }])),
+    layoutSpec: settings.layoutSpec,
   };
 }

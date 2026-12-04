@@ -1,3 +1,5 @@
+import { CvLayoutSpec } from '../../../core/models/resume-design.model';
+
 export interface PersonalInfo {
   fullName: string;
   title: string;
@@ -150,6 +152,8 @@ export interface ResumeSettings {
   photoPlacement?: 'left' | 'right';
   /** Mask personal details (name → initials, no contact/photo/links) in preview & PDF. */
   anonymise?: boolean;
+  /** The CV layout as data, for the custom layout. */
+  layoutSpec?: CvLayoutSpec;
 }
 
 export interface ResumeDraft {
