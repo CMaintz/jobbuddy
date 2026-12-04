@@ -13,13 +13,16 @@ import java.util.Map;
  * editor HTML or plain text. Colours, fonts and sizes are unvalidated user input until the
  * renderer has checked them.
  *
- * @param layout one of the builder's templates (classic, modern, modern-2col, minimal,
- *     executive, creative)
+ * @param layout one of the builder's layouts (classic, modern, modern-2col, minimal,
+ *     executive, creative, custom)
  * @param pageSize {@code A4} or {@code Letter}
  * @param labels translated section headings, keyed as the builder names them
  * @param mainOrder main-column section ids in the user's order, hidden ones included
  * @param sideOrder side-column section ids in the user's order, hidden ones included
  * @param hidden section ids the user switched off
+ * @param layoutSpec the CV layout as data when {@code layout} is {@code custom}, as the client
+ *     sent it; untrusted until {@link CvLayoutSpec#parse} has checked it. Null for the built-in
+ *     layouts.
  */
 public record ResumeDesign(
         String layout,
@@ -42,7 +45,8 @@ public record ResumeDesign(
         List<String> mainOrder,
         List<String> sideOrder,
         List<String> hidden,
-        Map<String, SectionStyle> sectionStyles) {
+        Map<String, SectionStyle> sectionStyles,
+        Map<String, Object> layoutSpec) {
 
     /**
      * @param scale text size multiplier (1 = the layout's default)
