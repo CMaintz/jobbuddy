@@ -8,11 +8,11 @@
         stroke-linecap="round"
         class="-rotate-90 origin-center" />
       <text [attr.x]="size/2" [attr.y]="size/2 + 1" text-anchor="middle" dominant-baseline="central"
-        class="num text-[16px] font-semibold fill-[var(--jb-text)]">
+        class="num text-[16px] font-semibold fill-(--jb-text)">
         {{ current }}
       </text>
       <text [attr.x]="size/2" [attr.y]="size/2 + 16" text-anchor="middle"
-        class="text-[9px] fill-[var(--jb-text-dim)]">
+        class="text-[9px] fill-(--jb-text-dim)">
         / {{ goal }}
       </text>
     </svg>

@@ -19,7 +19,7 @@ import { JbIconComponent } from '../jb-icon/jb-icon.component';
   imports: [JbIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div (click)="closed.emit()" class="fixed inset-0 z-[200] flex items-center justify-center" style="background:rgba(0,0,0,0.55);">
+    <div (click)="closed.emit()" class="fixed inset-0 z-200 flex items-center justify-center" style="background:rgba(0,0,0,0.55);">
       <div (click)="$event.stopPropagation()"
            class="max-h-[85vh] bg-jb-surface border border-jb-border-strong rounded-[10px] flex flex-col"
            [style.width]="'min(' + width + 'px, 92vw)'"

@@ -1,6 +1,6 @@
     <div class="flex flex-col h-full">
       <!-- Topbar -->
-      <header class="flex items-center justify-between px-5 h-11 border-b border-jb-border flex-shrink-0">
+      <header class="flex items-center justify-between px-5 h-11 border-b border-jb-border shrink-0">
         <div class="flex items-center gap-2">
           <button class="text-jb-text-dim text-sm hover:text-jb-text" (click)="goBack()">&larr; {{ 'common.back' | translate }}</button>
           <span class="text-jb-text-faint">/</span>
@@ -31,7 +31,7 @@
                   @for (draft of drafts(); track draft.id) {
                     <button class="jb-row flex items-center gap-2.5 p-2.5 rounded-md border border-jb-border bg-jb-surface text-left cursor-pointer"
                       (click)="openDraft(draft)">
-                      <jb-icon name="edit" [size]="13" class="text-jb-accent flex-shrink-0" />
+                      <jb-icon name="edit" [size]="13" class="text-jb-accent shrink-0" />
                       <span class="flex-1 min-w-0">
                         <span class="block text-base font-medium truncate">{{ draft.name }}</span>
                         <span class="block text-xs text-jb-text-dim">{{ 'tailoredCv.openInBuilder' | translate }}</span>
@@ -104,7 +104,7 @@
             <!-- Reuse the latest generation without burning another AI call -->
             @if (latestDoc() && drafts().length === 0) {
               <div class="card p-4 flex items-center gap-3">
-                <jb-icon name="clock" [size]="14" class="text-jb-accent flex-shrink-0" />
+                <jb-icon name="clock" [size]="14" class="text-jb-accent shrink-0" />
                 <div class="flex-1 text-sm text-jb-text-mid">
                   {{ 'tailoredCv.latestHint' | translate }}
                 </div>

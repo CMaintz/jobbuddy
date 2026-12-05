@@ -2,7 +2,7 @@
       <div class="hidden sm:flex flex-1 max-w-[300px] items-center gap-2 py-[5px] px-2.5 ml-3 bg-jb-surface border border-jb-border rounded-md text-jb-text-dim text-sm">
         <jb-icon name="search" [size]="12" />
         <input [(ngModel)]="query" (ngModelChange)="onQueryChange($event)" [placeholder]="'companies.searchPlaceholder' | translate"
-          class="border-none bg-none outline-none text-jb-text text-sm flex-1" />
+          class="border-none bg-none outline-hidden text-jb-text text-sm flex-1" />
       </div>
       <ng-container jb-topbar-actions>
         <div class="flex items-center gap-1 mr-2">
@@ -95,7 +95,7 @@
                 <div class="flex flex-col gap-1 mt-2 ml-[44px]">
                   @for (reason of t.reasons; track reason.code) {
                     <div class="flex items-start gap-1.5 text-xs text-jb-text-mid">
-                      <jb-icon name="check-circle" [size]="10" class="text-jb-accent mt-[2px] flex-shrink-0" />
+                      <jb-icon name="check-circle" [size]="10" class="text-jb-accent mt-[2px] shrink-0" />
                       <span class="leading-relaxed">{{ ('companies.targets.reason.' + reason.code) | translate:reason.args }}</span>
                     </div>
                   }

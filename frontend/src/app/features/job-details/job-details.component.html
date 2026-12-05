@@ -1,5 +1,5 @@
     <!-- Custom topbar with back + crumb -->
-    <div class="flex items-center gap-2.5 px-[18px] h-11 border-b border-jb-border flex-shrink-0">
+    <div class="flex items-center gap-2.5 px-[18px] h-11 border-b border-jb-border shrink-0">
       <a routerLink="/pipeline" class="inline-flex items-center gap-[5px] py-[5px] px-[9px] rounded-[5px] bg-transparent border border-jb-border text-jb-text-mid text-sm no-underline">
         <jb-icon name="arrow-left" [size]="11" /> {{ 'nav.pipeline' | translate }}
       </a>
@@ -20,7 +20,7 @@
       <div class="p-12 text-center text-jb-text-dim">{{ 'jobDetails.loading' | translate }}</div>
     } @else if (job(); as job) {
       @if (job.isActive === false || reportedInactive()) {
-        <div class="flex items-center gap-2.5 px-6 py-2.5 border-b flex-shrink-0 bg-[rgba(248,113,113,0.08)] border-[rgba(248,113,113,0.35)]">
+        <div class="flex items-center gap-2.5 px-6 py-2.5 border-b shrink-0 bg-[rgba(248,113,113,0.08)] border-[rgba(248,113,113,0.35)]">
           <jb-icon name="x-circle" [size]="13" class="text-jb-danger" />
           <span class="text-sm text-jb-text">
             {{ (reportedInactive() ? 'jobDetails.reportedInactive' : 'jobDetails.inactive') | translate }}
@@ -33,7 +33,7 @@
           <!-- Hero -->
           <div class="pt-[22px] px-6 pb-[18px] border-b border-jb-border">
             <div class="flex items-start gap-3.5">
-              <div class="w-[52px] h-[52px] rounded-lg flex-shrink-0 bg-jb-surface-2 border border-jb-border flex items-center justify-center">
+              <div class="w-[52px] h-[52px] rounded-lg shrink-0 bg-jb-surface-2 border border-jb-border flex items-center justify-center">
                 <jb-company-mark [name]="job.companyName || '?'" [size]="36" />
               </div>
               <div class="flex-1 min-w-0">
@@ -50,7 +50,7 @@
                     <span class="mono">{{ 'jobDetails.via' | translate:{ source: job.source } }}</span>
                   }
                 </div>
-                <div class="text-[20px] font-medium tracking-[-0.015em] mt-1">{{ job.title }}</div>
+                <div class="text-[20px] font-medium tracking-tight mt-1">{{ job.title }}</div>
                 <div class="flex items-center gap-2.5 mt-3">
                   @if (application(); as application) {
                     <app-status-chip [status]="application.status" />
@@ -243,14 +243,14 @@
                 <button (click)="onGenerate(action.format)"
                   [disabled]="action.format === 'cv' && openingCv()"
                   class="flex items-center gap-[7px] py-2 px-2.5 bg-jb-surface-2 border border-jb-border rounded-md text-jb-text text-[11.5px] font-medium cursor-pointer text-left">
-                  <jb-icon [name]="action.icon" [size]="12" class="text-jb-accent flex-shrink-0" />
+                  <jb-icon [name]="action.icon" [size]="12" class="text-jb-accent shrink-0" />
                   <span class="flex-1 min-w-0">{{ (action.format === 'cv' && openingCv() ? 'jobDetails.opening' : action.label) | translate }}</span>
                   <jb-icon name="sparkle" [size]="10" class="text-jb-text-dim" />
                 </button>
               }
               <a [href]="contactMailto"
                 class="flex items-center gap-[7px] py-2 px-2.5 bg-jb-surface-2 border border-jb-border rounded-md text-jb-text text-[11.5px] font-medium cursor-pointer text-left no-underline">
-                <jb-icon name="mail" [size]="12" class="text-jb-info flex-shrink-0" />
+                <jb-icon name="mail" [size]="12" class="text-jb-info shrink-0" />
                 <span class="flex-1 min-w-0">{{ 'jobDetails.contactEmail' | translate }}</span>
                 <jb-icon name="external" [size]="10" class="text-jb-text-dim" />
               </a>
@@ -258,7 +258,7 @@
             @if (job.isActive !== false && !reportedInactive()) {
               <button (click)="reportTakenDown()"
                 class="mt-2 w-full flex items-center gap-[7px] py-1.5 px-2.5 bg-transparent border border-jb-border rounded-md text-jb-text-dim text-[11.5px] cursor-pointer text-left hover:text-jb-text-mid">
-                <jb-icon name="x-circle" [size]="11" class="flex-shrink-0" />
+                <jb-icon name="x-circle" [size]="11" class="shrink-0" />
                 <span class="flex-1 min-w-0">{{ 'jobDetails.reportTakenDown' | translate }}</span>
               </button>
             }
@@ -362,7 +362,7 @@
                       <div class="text-sm font-medium truncate">{{ sim.title }}</div>
                       <div class="text-2xs text-jb-text-dim truncate">{{ sim.companyName }}{{ sim.location ? ' · ' + sim.location : '' }}</div>
                     </div>
-                    <jb-icon name="arrow-right" [size]="11" class="text-jb-text-dim flex-shrink-0" />
+                    <jb-icon name="arrow-right" [size]="11" class="text-jb-text-dim shrink-0" />
                   </button>
                 }
               </div>
