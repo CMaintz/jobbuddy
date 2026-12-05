@@ -42,11 +42,6 @@ dependencyLocking {
     lockAllConfigurations()
 }
 
-// Security bump: override a Spring-managed transitive version to clear a known CVE surfaced by
-// the osv-scanner audit. Drop it once Spring Boot manages a fixed version. Re-check with
-// `mise run backend:audit`.
-extra["opentelemetry.version"] = "1.67.0" // GHSA-ccrj; Boot 4.1.3 manages 1.62.0
-
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
