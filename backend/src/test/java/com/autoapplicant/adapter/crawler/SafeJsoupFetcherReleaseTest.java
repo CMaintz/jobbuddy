@@ -32,7 +32,7 @@ class SafeJsoupFetcherReleaseTest {
         when(redirect.cookies()).thenReturn(Map.of());
         when(redirect.bodyStream()).thenReturn(closeTracking(redirectBodyClosed));
         Connection.Response missing = response(NOT_FOUND);
-        when(missing.bufferUp()).thenReturn(missing);
+        when(missing.readFully()).thenReturn(missing);
         Connection start = connectionReturning(redirect);
         Connection landing = connectionReturning(missing);
         SafeJsoupFetcher fetcher = new SafeJsoupFetcher(
@@ -42,7 +42,7 @@ class SafeJsoupFetcherReleaseTest {
 
         assertThat(result).contains(missing);
         assertThat(redirectBodyClosed).isTrue();
-        verify(missing).bufferUp();
+        verify(missing).readFully();
     }
 
     private static Connection.Response response(int status) {

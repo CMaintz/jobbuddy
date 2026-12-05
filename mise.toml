@@ -16,7 +16,7 @@ node = "22"
 # SAME version — an unpinned `npm i -g jscpd` can drift and shift duplication
 # findings between machines. `mise install` provisions it; mise's PATH puts it in
 # reach of the habit-hooks-guard Stop hook with no manual surgery.
-"npm:jscpd" = "5.2.1"
+"npm:jscpd" = "5.3.0"
 
 [env]
 # PMD is a JVM app (launcher + jars) whose GitHub release asset carries no OS in its

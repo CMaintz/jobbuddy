@@ -114,6 +114,14 @@ class SafeJsoupFetcherTest {
     }
 
     @Test
+    void fetchReturnsAnHttpErrorWithItsBodyReadable() throws IOException {
+        Connection.Response response = fetcher.fetch(url(origin, "/missing"), html()).orElseThrow();
+
+        assertThat(response.statusCode()).isEqualTo(NOT_FOUND);
+        assertThat(response.body()).contains("not found");
+    }
+
+    @Test
     void cookiesSetByARedirectCarryToTheNextSameOriginHop() throws IOException {
         Optional<Connection.Response> result = fetcher.fetch(url(origin, "/cookie-bounce"), html());
 
@@ -163,7 +171,7 @@ class SafeJsoupFetcherTest {
             case "/to-spaced" -> redirect(exchange, SPACED_PATH);
             case SPACED_PATH -> land(exchange);
             case "/landing" -> land(exchange);
-            default -> reply(exchange, NOT_FOUND, "");
+            default -> reply(exchange, NOT_FOUND, "<p>not found</p>");
         }
     }
 

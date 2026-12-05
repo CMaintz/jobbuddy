@@ -112,8 +112,8 @@ public final class SafeJsoupFetcher {
     }
 
     /** An error body is read up front so its connection is released even if nobody reads it. */
-    private static Connection.Response settled(Connection.Response response) {
-        return response.statusCode() >= FIRST_ERROR_STATUS ? response.bufferUp() : response;
+    private static Connection.Response settled(Connection.Response response) throws IOException {
+        return response.statusCode() >= FIRST_ERROR_STATUS ? response.readFully() : response;
     }
 
     /** Closes a redirect's unread body, which releases its connection. */
