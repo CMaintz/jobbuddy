@@ -37,7 +37,7 @@ public class TailoredCvGenerator {
      */
     @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
             value = "REC_CATCH_EXCEPTION",
-            justification = "objectMapper.writeValueAsString and readValue throw the checked "
+            justification = "objectMapper.writeValueAsString and readValue throw "
                     + "JacksonException; the catch also absorbs runtime failures so a "
                     + "tailoring failure falls back to the untailored master profile.")
     public TailoredCvContent generate(CareerProfileForAi source, PostingContext posting,

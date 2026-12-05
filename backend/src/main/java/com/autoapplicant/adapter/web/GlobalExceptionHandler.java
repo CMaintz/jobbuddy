@@ -97,7 +97,7 @@ public class GlobalExceptionHandler {
     /** The request was fine but the model's answer was not a layout the renderer can draw. */
     @ExceptionHandler(CvLayoutRejectedException.class)
     public ResponseEntity<ApiError> handleLayoutRejected(CvLayoutRejectedException ex, WebRequest req) {
-        return error(HttpStatus.UNPROCESSABLE_ENTITY, "LAYOUT_" + ex.reason().name(), ex.getMessage(), req);
+        return error(HttpStatus.UNPROCESSABLE_CONTENT, "LAYOUT_" + ex.reason().name(), ex.getMessage(), req);
     }
 
     @ExceptionHandler({SecurityException.class, AccessDeniedException.class})

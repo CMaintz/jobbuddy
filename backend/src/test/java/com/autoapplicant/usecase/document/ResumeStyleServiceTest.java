@@ -9,6 +9,8 @@ import com.autoapplicant.domain.document.design.ResumeDesign;
 import com.autoapplicant.domain.document.design.ResumeStyle;
 import com.autoapplicant.domain.document.design.ResumeStyleRejectedException;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletionException;
@@ -105,6 +107,35 @@ class ResumeStyleServiceTest {
                 .propose("name in Lora", CURRENT).join();
 
         assertThat(patch.sectionStyles()).containsKey("header");
+    }
+
+    /**
+     * Bug caught: null entries in her current settings reach the prompt as {@code "header":null},
+     * which the model is told to repeat back into its patch.
+     */
+    @Test
+    void leavesNullSettingsOutOfThePrompt() {
+        Map<String, ResumeDesign.SectionStyle> styles = new HashMap<>();
+        styles.put("header", null);
+        ResumeStyle current = new ResumeStyle(CURRENT.theme(), styles, CURRENT.mainOrder(),
+                CURRENT.sideOrder(), CURRENT.hidden());
+        List<String> prompts = new ArrayList<>();
+        ChatProviderPort recording = new ChatProviderPort() {
+            @Override
+            public AiCompletion complete(PromptComposition composition, boolean jsonObject, String operation) {
+                prompts.add(composition.resolvedFinalPrompt());
+                return AiCompletion.untracked("{\"theme\":{\"color\":\"#334455\"}}", "test-model");
+            }
+
+            @Override
+            public String chatModelName() {
+                return "test-model";
+            }
+        };
+
+        new ResumeStyleService(recording).propose("darker", current).join();
+
+        assertThat(prompts).singleElement().asString().doesNotContain("null");
     }
 
     private static ResumeStyleService service(String reply) {

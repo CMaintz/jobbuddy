@@ -12,8 +12,10 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Crawls The Hub (thehub.io) by:
@@ -32,7 +34,11 @@ public class TheHubConnector extends AbstractJobSourceConnector {
     private static final int CONNECT_TIMEOUT_MS = 20_000;
     private static final int MAX_PAGES          = 25;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    // Sites end the JSON-LD block with a stray ";" or a second value; reading the first object
+    // keeps the structured posting, where Jackson 3's default would drop it for the page HTML.
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
 
     @Override
     public JobSource getSource() {
@@ -253,9 +259,8 @@ public class TheHubConnector extends AbstractJobSourceConnector {
 
             return sb.length() > 0 ? sb.toString() : jsonLd;
         } catch (Exception e) {
-            // Defensive: JSON-LD from external sites can be malformed — this parses
-            // untrusted data and must catch both JacksonException
-            // and runtime exceptions (NPE etc.). Fall back to the raw string.
+            // Defensive: JSON-LD from external sites can be malformed, so any parse or
+            // field-walk failure (JacksonException, NPE etc.) falls back to the raw string.
             return jsonLd;
         }
     }
