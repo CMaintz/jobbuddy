@@ -11,6 +11,5 @@ public interface UserRepositoryPort {
     Optional<User> findByEmail(String email);
     Optional<User> findByLinkedinId(String linkedinId);
     Optional<User> findByFirebaseUid(String firebaseUid);
-    boolean existsByEmail(String email);
     void deleteById(UUID id);
 }

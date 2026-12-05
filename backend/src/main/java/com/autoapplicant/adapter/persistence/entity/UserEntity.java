@@ -12,7 +12,8 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(unique = true, nullable = false)
+    // Unique by lower(email) in the schema (V054), which a JPA unique flag cannot express.
+    @Column(nullable = false)
     private String email;
 
     @Column(name = "google_id")
