@@ -37,7 +37,7 @@ public class AnalysisResponseParser {
             AnalysisDimensions dimensions = parseDimensions(node.path("dimensions"));
             int score = dimensions != null && dimensions.isComplete()
                     ? dimensions.weightedScore()
-                    : Math.max(0, Math.min(100, node.path("score").asInt(0)));
+                    : Math.max(0, Math.min(100, AiResponseParser.wholeNumber(node.path("score"), 0)));
 
             return new AiAnalysisResult(stringList(node, "suggestions"), score, response,
                     node.path("summary").asString(null),

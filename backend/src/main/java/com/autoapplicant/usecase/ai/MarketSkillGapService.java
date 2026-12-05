@@ -104,7 +104,7 @@ public class MarketSkillGapService implements AnalyzeSkillGapsUseCase {
             g.path("resources").forEach(r -> resources.add(r.asString("")));
             gaps.add(new SkillGapReport.SkillGap(
                     skill,
-                    g.path("demand").asInt(1),
+                    AiResponseParser.wholeNumber(g.path("demand"), 1),
                     g.path("priority").asString("MEDIUM"),
                     g.path("why").asString(null),
                     resources));

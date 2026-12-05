@@ -91,6 +91,14 @@ class AnalysisResponseParserTest {
         assertThat(parser.parse("{\"score\": -5}").score()).isZero();
     }
 
+    /** Bug caught: a score the model writes as text, or with a fraction, silently reads as 0. */
+    @Test
+    void modelScore_writtenAsTextStillReads() {
+        assertThat(parser.parse("{\"score\": \"78.5\"}").score()).isEqualTo(78);
+        assertThat(parser.parse("{\"score\": \" 64\"}").score()).isEqualTo(64);
+        assertThat(parser.parse("{\"score\": \"high\"}").score()).isZero();
+    }
+
     @Test
     void enumNormalization_handlesSpacesHyphensAndCase() {
         String fixture = """

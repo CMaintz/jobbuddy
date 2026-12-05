@@ -56,6 +56,17 @@ class McpToolsTest {
         assertThat(texts(found.get("postings"), "matchScore")).containsExactly("91", "64");
     }
 
+    /**
+     * Bug caught: an object where the schema promises text is read as "no filter", so a search
+     * the model meant to narrow runs over everything instead of being refused.
+     */
+    @Test
+    void a_search_word_that_is_not_text_is_refused() throws Exception {
+        JsonNode refused = f.call(f.grantFor(her), "search_postings", "{\"query\":{\"q\":\"java\"}}");
+
+        assertThat(refused.get("isError").asBoolean()).isTrue();
+    }
+
     @Test
     void search_with_words_scores_hits_with_her_matches_and_honours_recency() throws Exception {
         Job matched = job(UUID.randomUUID(), "Kommunikationschef", "Arla");

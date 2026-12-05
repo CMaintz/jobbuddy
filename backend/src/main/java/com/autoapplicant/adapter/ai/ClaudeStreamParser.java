@@ -47,7 +47,7 @@ final class ClaudeStreamParser {
             return textDelta(node);
         }
         if ("result".equals(type)) {
-            return Optional.of(node.path("is_error").asBoolean() ? atExit() : completed());
+            return Optional.of(node.path("is_error").asBoolean(false) ? atExit() : completed());
         }
         noteFailure(type, node);
         return Optional.empty();
