@@ -1,23 +1,22 @@
 package com.autoapplicant.usecase.user;
 
 import com.autoapplicant.domain.document.PromptComposition;
-import com.autoapplicant.port.in.user.ParseLinkedInProfileUseCase;
 import com.autoapplicant.domain.skill.ParsedSkillSuggestion;
+import com.autoapplicant.port.in.user.ParseLinkedInProfileUseCase;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
+import com.autoapplicant.usecase.ai.AiOperations;
 import com.autoapplicant.usecase.document.AiResponseParser;
 import com.autoapplicant.usecase.skills.ImpliedSkillQueue;
 import com.autoapplicant.usecase.skills.ProfileSkillIngestion;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import com.autoapplicant.usecase.ai.AiOperations;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class LinkedInProfileParseService implements ParseLinkedInProfileUseCase {
@@ -99,7 +98,7 @@ public class LinkedInProfileParseService implements ParseLinkedInProfileUseCase 
             JsonNode node = objectMapper.readTree(cleaned);
             List<String> stated = new ArrayList<>();
             JsonNode skills = node.get("skills");
-            if (skills != null && skills.isArray()) skills.forEach(n -> stated.add(n.asText()));
+            if (skills != null && skills.isArray()) skills.forEach(n -> stated.add(n.asString("")));
             impliedSkills.queue(userId, node, stated, ParsedSkillSuggestion.Source.LINKEDIN_PARSE);
             // Extracted skills go onto the profile as rows, taxonomy-resolved and categorised —
             // the same shape a hand-typed skill gets. The raw JSON the caller consumes is

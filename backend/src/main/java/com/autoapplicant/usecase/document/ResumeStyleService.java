@@ -8,11 +8,11 @@ import com.autoapplicant.domain.document.design.ResumeStyleRules;
 import com.autoapplicant.port.in.document.ProposeResumeStyleUseCase;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.concurrent.CompletableFuture;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 /**
  * Turns a style request in her words into a patch of the builder's design settings. The model
@@ -73,7 +73,7 @@ public class ResumeStyleService implements ProposeResumeStyleUseCase {
     private static ResumeStyle parse(String reply) {
         try {
             return StrictJson.MAPPER.readValue(AiResponseParser.extractJsonObject(reply), ResumeStyle.class);
-        } catch (JsonProcessingException | IllegalArgumentException e) {
+        } catch (JacksonException | IllegalArgumentException e) {
             throw new ResumeStyleRejectedException(Reason.INVALID, "The reply was not a valid style patch", e);
         }
     }
@@ -81,7 +81,7 @@ public class ResumeStyleService implements ProposeResumeStyleUseCase {
     private static String json(ResumeStyle style) {
         try {
             return StrictJson.MAPPER.writeValueAsString(style);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("A style record always serialises", e);
         }
     }

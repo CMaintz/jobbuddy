@@ -2,10 +2,6 @@ package com.autoapplicant.adapter.ai;
 
 import com.autoapplicant.domain.ai.EmbeddingChoice;
 import com.autoapplicant.port.out.ai.EmbeddingProviderPort;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -14,6 +10,11 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Gemini embeddings through the native batchEmbedContents endpoint.
@@ -93,7 +94,7 @@ public class GeminiEmbeddingClient implements EmbeddingProviderPort {
                         + ": " + response.body());
             }
             return json.readTree(response.body());
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             throw new IllegalStateException("Gemini embeddings request failed: " + e.getMessage(), e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

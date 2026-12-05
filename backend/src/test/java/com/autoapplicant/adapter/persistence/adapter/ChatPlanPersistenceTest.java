@@ -109,6 +109,29 @@ class ChatPlanPersistenceTest extends PostgresIntegrationTest {
                         "fromStatus", "toStatus", "interviewBefore", "interviewAt");
     }
 
+    /**
+     * Bug caught: rows written before the Jackson 3 upgrade hold dates as arrays, the old
+     * serializer's default, and a reader that only takes ISO strings fails every pending
+     * interview card proposed before the deploy.
+     */
+    @Test
+    void reads_interview_dates_stored_in_the_old_array_form() {
+        UUID posting = UUID.randomUUID();
+        UUID application = UUID.randomUUID();
+        UUID planId = plans.create(plan(savePosting())).id();
+        jdbc.update("INSERT INTO chat_plan_items (plan_id, position, kind, details, state)"
+                + " VALUES (?, 1, 'LOG_INTERVIEW', ?::jsonb, 'PENDING')", planId,
+                "{\"postingId\":\"" + posting + "\",\"applicationId\":\"" + application + "\","
+                + "\"title\":\"Konsulent\",\"company\":\"Arla\",\"fromStatus\":null,\"toStatus\":null,"
+                + "\"interviewBefore\":[2026,12,1,9,0],\"interviewAt\":[2026,12,3,10,30]}");
+
+        PlanItem read = plans.findById(planId).orElseThrow().items().get(1);
+
+        assertThat(read.details()).isEqualTo(new PlanItem.Details.Interview(posting, application,
+                "Konsulent", "Arla", LocalDateTime.of(2026, 12, 1, 9, 0),
+                LocalDateTime.of(2026, 12, 3, 10, 30)));
+    }
+
     @Test
     void written_documents_keep_the_application_they_landed_on() {
         ChatPlan plan = plans.create(plan(PlanItem.proposed(null, PlanItem.Kind.GENERATE_DOCUMENTS,

@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.autoapplicant.domain.ai.AiAnalysisResult;
 import com.autoapplicant.domain.ai.RiskAssessment;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Golden-set regression harness for the AI analysis response parser. Fixtures are recorded-style
@@ -89,6 +89,14 @@ class AnalysisResponseParserTest {
     void modelScore_isClampedToZeroToHundred() {
         assertThat(parser.parse("{\"score\": 140}").score()).isEqualTo(100);
         assertThat(parser.parse("{\"score\": -5}").score()).isZero();
+    }
+
+    /** Bug caught: a score the model writes as text, or with a fraction, silently reads as 0. */
+    @Test
+    void modelScore_writtenAsTextStillReads() {
+        assertThat(parser.parse("{\"score\": \"78.5\"}").score()).isEqualTo(78);
+        assertThat(parser.parse("{\"score\": \" 64\"}").score()).isEqualTo(64);
+        assertThat(parser.parse("{\"score\": \"high\"}").score()).isZero();
     }
 
     @Test

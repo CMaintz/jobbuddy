@@ -40,6 +40,18 @@ class TheHubConnectorTest {
                 "Valid Through: 2026-11-28\n");
     }
 
+    /** Bug caught: text after the JSON-LD object (a stray ";") drops the structured content. */
+    @Test
+    void reads_json_ld_that_has_text_after_the_object() {
+        String page = "<html><head><script type=\"application/ld+json\">"
+                + "{\"@type\": \"JobPosting\", \"title\": \"Backend Engineer\"};</script>"
+                + "</head><body></body></html>";
+
+        RawJobData raw = connector.toRawJobData(Jsoup.parse(page), JOB_URL);
+
+        assertThat(raw.rawHtml()).contains("Title: Backend Engineer\n");
+    }
+
     @Test
     void falls_back_to_page_html_when_the_json_ld_is_malformed() {
         String page = "<html><head><script type=\"application/ld+json\">{\"@type\": \"JobPosting\",</script>"

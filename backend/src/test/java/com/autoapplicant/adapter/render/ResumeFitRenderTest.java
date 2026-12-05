@@ -6,10 +6,10 @@ import com.autoapplicant.domain.document.design.ResumeDesign;
 import com.autoapplicant.domain.document.design.ResumeDesigns;
 import com.autoapplicant.domain.document.design.ResumeFit;
 import com.autoapplicant.usecase.document.ResumeFitService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Fitting against the real renderer: the tightened theme it returns really prints on fewer pages. */
 class ResumeFitRenderTest {

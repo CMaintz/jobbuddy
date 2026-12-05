@@ -8,8 +8,6 @@ import com.autoapplicant.domain.document.QualityScore;
 import com.autoapplicant.usecase.document.ClicheGuard;
 import com.autoapplicant.usecase.document.DocumentFactGuard;
 import com.autoapplicant.usecase.document.PromptCompositionBuilder;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -18,6 +16,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The prompt evaluation harness: fixtures of (profile, posting, sample outputs) scored by
@@ -66,12 +66,12 @@ class PromptEvalHarnessTest {
                 assertThat(in).as("fixture %s is on the test classpath", file).isNotNull();
                 JsonNode n = mapper.readTree(in);
                 List<String> keywords = new ArrayList<>();
-                n.path("postingKeywords").forEach(k -> keywords.add(k.asText()));
+                n.path("postingKeywords").forEach(k -> keywords.add(k.asString()));
                 fixtures.add(new Fixture(
-                        n.path("name").asText(), n.path("targetWords").asInt(),
-                        keywords, n.path("profileJson").asText(),
-                        n.path("outputs").path("good").asText(),
-                        n.path("outputs").path("weak").asText()));
+                        n.path("name").asString(), n.path("targetWords").asInt(),
+                        keywords, n.path("profileJson").asString(),
+                        n.path("outputs").path("good").asString(),
+                        n.path("outputs").path("weak").asString()));
             }
         }
         return fixtures;

@@ -1,5 +1,7 @@
 package com.autoapplicant.usecase.document;
 
+import tools.jackson.databind.JsonNode;
+
 /** Utility for cleaning raw AI text responses before JSON parsing. */
 public final class AiResponseParser {
 
@@ -20,6 +22,21 @@ public final class AiResponseParser {
         if (text == null) return null;
         return text.replace('—', '-')   // em dash
                    .replace('–', '-');   // en dash
+    }
+
+    /**
+     * A whole number the model may also write as text ("78.5", " 64"), truncated as Jackson 2's
+     * asInt did. Jackson 3's asInt gives up on any text that is not a plain integer.
+     */
+    public static int wholeNumber(JsonNode node, int fallback) {
+        if (!node.isString()) {
+            return node.asInt(fallback);
+        }
+        try {
+            return (int) Double.parseDouble(node.asString().strip());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     public static String stripCodeFence(String value) {

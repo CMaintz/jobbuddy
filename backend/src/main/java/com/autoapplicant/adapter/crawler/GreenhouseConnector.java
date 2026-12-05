@@ -4,13 +4,13 @@ import com.autoapplicant.config.AppProperties;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import org.jsoup.Jsoup;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Fetches job listings from Greenhouse ATS job boards.
@@ -89,12 +89,12 @@ public class GreenhouseConnector extends AbstractJobSourceConnector {
 
     /** Maps one board job; null when it lacks the id or URL the source id and link rest on. */
     RawJobData toRawJobData(String company, JsonNode job) {
-        String jobId    = job.path("id").asText(null);
-        String title    = job.path("title").asText("");
-        String jobUrl   = job.path("absolute_url").asText(null);
-        String location = job.path("location").path("name").asText("");
-        String updated  = job.path("updated_at").asText("");
-        String rawHtml  = job.path("content").asText(""); // HTML job description
+        String jobId    = job.path("id").asString(null);
+        String title    = job.path("title").asString("");
+        String jobUrl   = job.path("absolute_url").asString(null);
+        String location = job.path("location").path("name").asString("");
+        String updated  = job.path("updated_at").asString("");
+        String rawHtml  = job.path("content").asString(""); // HTML job description
 
         if (jobId == null || jobUrl == null) return null;
 
@@ -102,7 +102,7 @@ public class GreenhouseConnector extends AbstractJobSourceConnector {
         List<String> depts = new ArrayList<>();
         JsonNode depsNode = job.path("departments");
         if (depsNode.isArray()) {
-            for (JsonNode d : depsNode) depts.add(d.path("name").asText(""));
+            for (JsonNode d : depsNode) depts.add(d.path("name").asString(""));
         }
 
         String content = buildContent(title, company, location, rawHtml, depts, updated, jobUrl);

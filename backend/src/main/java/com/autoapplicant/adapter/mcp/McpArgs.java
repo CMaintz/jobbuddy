@@ -1,12 +1,12 @@
 package com.autoapplicant.adapter.mcp;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Reads tool arguments, which the model writes and posting text can steer. Anything that is not
@@ -21,13 +21,14 @@ final class McpArgs {
 
     static Optional<String> text(JsonNode args, String name, int maxLength) {
         JsonNode value = args.path(name);
-        if (value.isMissingNode() || value.isNull() || value.asText().isBlank()) {
+        if (value.isMissingNode() || value.isNull()) {
             return Optional.empty();
         }
-        if (!value.isTextual() || value.asText().length() > maxLength) {
+        if (!value.isString() || value.asString().length() > maxLength) {
             throw new McpToolException(name + " must be text of at most " + maxLength + " characters");
         }
-        return Optional.of(value.asText().strip());
+        String text = value.asString().strip();
+        return text.isEmpty() ? Optional.empty() : Optional.of(text);
     }
 
     static int number(JsonNode args, String name, int fallback, int min, int max) {
@@ -52,7 +53,7 @@ final class McpArgs {
             throw new McpToolException(name + " must list 1 to " + max + " posting ids");
         }
         List<UUID> ids = new ArrayList<>();
-        values.forEach(v -> ids.add(parseId(v.asText(), name)));
+        values.forEach(v -> ids.add(parseId(v.asString(""), name)));
         return ids;
     }
 

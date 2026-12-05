@@ -4,12 +4,12 @@ import com.autoapplicant.config.AppProperties;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Fetches Danish job listings from the Careerjet public API.
@@ -51,7 +51,7 @@ public class CareerjetConnector extends AbstractJobSourceConnector {
         int count = 0;
 
         for (int page = 1; page <= totalPages && count < targetJobs; page++) {
-            String url = UriComponentsBuilder.fromHttpUrl(API_BASE)
+            String url = UriComponentsBuilder.fromUriString(API_BASE)
                     .queryParam("keywords", "")
                     .queryParam("location", "denmark")
                     .queryParam("affid", affiliateId)
@@ -65,9 +65,9 @@ public class CareerjetConnector extends AbstractJobSourceConnector {
                 String json = fetchWithRetry(url, 3);
                 JsonNode root = objectMapper.readTree(json);
 
-                if (!"JOBS".equals(root.path("type").asText())) {
+                if (!"JOBS".equals(root.path("type").asString(""))) {
                     log.warn("Careerjet: unexpected response type on page {}: {}", page,
-                            root.path("type").asText());
+                            root.path("type").asString(""));
                     break;
                 }
 
@@ -105,15 +105,15 @@ public class CareerjetConnector extends AbstractJobSourceConnector {
 
     /** Maps one search hit; null when it carries no URL, since that is its only identity. */
     RawJobData toRawJobData(JsonNode job) {
-        String jobUrl   = job.path("url").asText(null);
+        String jobUrl   = job.path("url").asString(null);
         if (jobUrl == null || jobUrl.isBlank()) return null;
 
-        String title    = job.path("title").asText("");
-        String company  = job.path("company").asText("");
-        String location = job.path("locations").asText("");
-        String desc     = job.path("description").asText("");
-        String date     = job.path("date").asText("");
-        String salary   = job.path("salary").asText("");
+        String title    = job.path("title").asString("");
+        String company  = job.path("company").asString("");
+        String location = job.path("locations").asString("");
+        String desc     = job.path("description").asString("");
+        String date     = job.path("date").asString("");
+        String salary   = job.path("salary").asString("");
 
         String content = buildContent(title, company, location, desc, salary, date, jobUrl);
         return new RawJobData(

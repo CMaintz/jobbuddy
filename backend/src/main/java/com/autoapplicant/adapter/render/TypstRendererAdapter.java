@@ -5,7 +5,6 @@ import com.autoapplicant.domain.document.design.ResumeDesign;
 import com.autoapplicant.domain.document.structured.StructuredDocument;
 import com.autoapplicant.port.out.document.DocumentRenderException;
 import com.autoapplicant.port.out.document.DocumentRendererPort;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -18,6 +17,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Renders structured documents and resume-builder designs with the Typst CLI and the built-in
@@ -129,7 +129,10 @@ public class TypstRendererAdapter implements DocumentRendererPort {
             String photo = source.photoReference() == null
                     ? null
                     : images.stage(source.photoReference(), workspace.root()).orElse(null);
-            json.writeValue(workspace.dataFile().toFile(), source.data().apply(photo));
+            // Through a String so a disk failure stays an IOException: Jackson 3's writeValue(File)
+            // wraps it in an unchecked exception that pdf() and svgPages() would not catch.
+            Files.writeString(workspace.dataFile(), json.writeValueAsString(source.data().apply(photo)),
+                    StandardCharsets.UTF_8);
             return workspace;
         } catch (IOException | RuntimeException e) {
             workspace.close();

@@ -4,8 +4,6 @@ import com.autoapplicant.domain.document.structured.LetterGatePoint;
 import com.autoapplicant.domain.document.structured.LetterGateResult;
 import com.autoapplicant.domain.document.structured.LetterGateVerdict;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +12,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Reads the letter gate's answer into a verdict. The model judges, but the verdict is ours: points
@@ -43,7 +42,7 @@ record LetterGateAnswer(List<AnswerPoint> points, String verdict) {
             LetterGateAnswer answer = json.readValue(
                     AiResponseParser.extractJsonObject(AiResponseParser.sanitize(raw).trim()), LetterGateAnswer.class);
             return answer.toResult();
-        } catch (JsonProcessingException | RuntimeException unreadable) {
+        } catch (RuntimeException unreadable) {
             return Optional.empty();
         }
     }

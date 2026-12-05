@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -69,9 +70,11 @@ public class ChatPlanItemEntity {
     /**
      * The details column: every kind's fields in one flat object, unused ones null, with no type
      * tag; the row's kind says which fields are set. Stored rows have exactly this shape, so it
-     * must not change without a migration.
+     * must not change without a migration. Serializable because JsonType deep-copies the value
+     * through Java serialization and refuses to save one that is not.
      */
     public record DetailsJson(UUID postingId, UUID applicationId, String title, String company,
                               ApplicationStatus fromStatus, ApplicationStatus toStatus,
-                              LocalDateTime interviewBefore, LocalDateTime interviewAt) {}
+                              LocalDateTime interviewBefore, LocalDateTime interviewAt)
+            implements Serializable {}
 }

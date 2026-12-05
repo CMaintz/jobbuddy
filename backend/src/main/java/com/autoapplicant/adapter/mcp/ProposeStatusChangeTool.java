@@ -3,13 +3,13 @@ package com.autoapplicant.adapter.mcp;
 import com.autoapplicant.domain.application.ApplicationStatus;
 import com.autoapplicant.domain.chat.ProposedChange;
 import com.autoapplicant.port.in.chat.ProposeChatPlanUseCase;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 @Component
 @Profile("desktop")

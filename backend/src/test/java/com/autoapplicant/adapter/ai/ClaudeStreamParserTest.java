@@ -86,6 +86,13 @@ class ClaudeStreamParserTest {
                 .containsExactly(new ChatEvent.Failed(ChatFailure.FAILED));
     }
 
+    /** Bug caught: a result whose is_error is not a boolean throws out of the stream loop. */
+    @Test
+    void a_result_with_an_is_error_that_is_not_a_boolean_completes_the_turn() {
+        assertThat(parseAll("{\"type\":\"result\",\"is_error\":\"no\"}"))
+                .containsExactly(new ChatEvent.Completed());
+    }
+
     @Test
     void text_from_a_subagent_is_not_part_of_the_answer() {
         String nested = ClaudeStreamLines.textDelta("from a subagent")

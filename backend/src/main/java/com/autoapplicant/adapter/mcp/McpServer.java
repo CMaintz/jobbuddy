@@ -1,9 +1,5 @@
 package com.autoapplicant.adapter.mcp;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +10,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * JobBuddy's MCP server: JSON-RPC over plain HTTP POST, answered with a single JSON response, as
@@ -61,7 +60,7 @@ public class McpServer {
             return Optional.empty();
         }
         JsonNode params = request.path("params");
-        return Optional.of(switch (request.path("method").asText()) {
+        return Optional.of(switch (request.path("method").asString("")) {
             case "initialize" -> result(id, initialize(params));
             case "ping" -> result(id, Map.of());
             case "tools/list" -> result(id, Map.of("tools", tools.values().stream()
@@ -72,7 +71,7 @@ public class McpServer {
     }
 
     private static Map<String, Object> initialize(JsonNode params) {
-        String asked = params.path("protocolVersion").asText();
+        String asked = params.path("protocolVersion").asString("");
         return Map.of(
                 "protocolVersion", PROTOCOL_VERSIONS.contains(asked) ? asked : PROTOCOL_VERSIONS.get(0),
                 "capabilities", Map.of("tools", Map.of()),
@@ -86,7 +85,7 @@ public class McpServer {
     }
 
     private JsonNode call(JsonNode id, JsonNode params, McpGrant grant) {
-        McpTool tool = tools.get(params.path("name").asText());
+        McpTool tool = tools.get(params.path("name").asString(""));
         if (tool == null) {
             return error(id, INVALID_PARAMS, "Unknown tool");
         }
@@ -95,7 +94,7 @@ public class McpServer {
                     tool.call(grant, params.path("arguments"))), false));
         } catch (McpToolException e) {
             return result(id, toolResult(e.getMessage(), true));
-        } catch (JsonProcessingException | RuntimeException e) {
+        } catch (RuntimeException e) {
             log.warn("MCP tool {} failed", tool.name(), e);
             return result(id, toolResult("The tool failed; try again or ask differently.", true));
         }

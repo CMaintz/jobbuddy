@@ -24,7 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -99,6 +99,28 @@ class ParsedCvImportTransactionTest extends PostgresIntegrationTest {
 
         assertThat(privateInfo("full_name")).isEqualTo("New Name");
         assertThat(count("profile_social")).isEqualTo(1);
+        assertThat(jdbc.queryForList(
+                "SELECT skill_name FROM profile_skills WHERE user_id = ?", String.class, userId))
+                .containsExactly("Java");
+    }
+
+    @Test
+    void a_note_after_the_json_does_not_fail_the_import() {
+        // Bug: Jackson 3 fails on anything after the JSON value, and models often add a line.
+        aiReturns("{\"fullName\":\"New Name\",\"skills\":[\"Java\"]}\n\nNo interests were listed.");
+
+        service.parseCvText(userId, "raw");
+
+        assertThat(privateInfo("full_name")).isEqualTo("New Name");
+    }
+
+    @Test
+    void a_skill_given_as_an_object_does_not_fail_the_import() {
+        // Bug: Jackson 3's asString() throws on an object, after the contact details are written.
+        aiReturns("{\"fullName\":\"New Name\",\"skills\":[{\"name\":\"Kotlin\"},\"Java\"]}");
+
+        service.parseCvText(userId, "raw");
+
         assertThat(jdbc.queryForList(
                 "SELECT skill_name FROM profile_skills WHERE user_id = ?", String.class, userId))
                 .containsExactly("Java");

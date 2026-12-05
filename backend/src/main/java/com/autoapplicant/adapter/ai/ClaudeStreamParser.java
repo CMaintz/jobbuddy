@@ -2,11 +2,11 @@ package com.autoapplicant.adapter.ai;
 
 import com.autoapplicant.domain.chat.ChatEvent;
 import com.autoapplicant.domain.chat.ChatFailure;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import java.util.Optional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Reads one turn of {@code claude -p --output-format stream-json --include-partial-messages}, a
@@ -42,12 +42,12 @@ final class ClaudeStreamParser {
     /** The event this line means for the chat, if any. Lines that are not JSON are skipped. */
     Optional<ChatEvent> parse(String line) {
         JsonNode node = read(line);
-        String type = node.path("type").asText();
+        String type = node.path("type").asString("");
         if ("stream_event".equals(type)) {
             return textDelta(node);
         }
         if ("result".equals(type)) {
-            return Optional.of(node.path("is_error").asBoolean() ? atExit() : completed());
+            return Optional.of(node.path("is_error").asBoolean(false) ? atExit() : completed());
         }
         noteFailure(type, node);
         return Optional.empty();
@@ -69,11 +69,11 @@ final class ClaudeStreamParser {
             return Optional.empty();
         }
         JsonNode delta = event.path("delta");
-        if (!"content_block_delta".equals(event.path("type").asText())
-                || !"text_delta".equals(delta.path("type").asText())) {
+        if (!"content_block_delta".equals(event.path("type").asString(""))
+                || !"text_delta".equals(delta.path("type").asString(""))) {
             return Optional.empty();
         }
-        return Optional.of(new ChatEvent.Delta(paragraphed(delta.path("text").asText())));
+        return Optional.of(new ChatEvent.Delta(paragraphed(delta.path("text").asString(""))));
     }
 
     /** The piece of text, starting a new paragraph if it opens a later text block. */
@@ -85,16 +85,16 @@ final class ClaudeStreamParser {
     }
 
     private static boolean isTextBlockStart(JsonNode event) {
-        return "content_block_start".equals(event.path("type").asText())
-                && "text".equals(event.path("content_block").path("type").asText());
+        return "content_block_start".equals(event.path("type").asString(""))
+                && "text".equals(event.path("content_block").path("type").asString(""));
     }
 
     /** Remembers why the turn is failing, for the result line or the exit that follows. */
     private void noteFailure(String type, JsonNode node) {
         if ("assistant".equals(type) && node.hasNonNull("error")) {
-            failure = ERRORS.getOrDefault(node.get("error").asText(), ChatFailure.FAILED);
+            failure = ERRORS.getOrDefault(node.get("error").asString(""), ChatFailure.FAILED);
         } else if ("rate_limit_event".equals(type)
-                && REJECTED.equals(node.path("rate_limit_info").path("status").asText())) {
+                && REJECTED.equals(node.path("rate_limit_info").path("status").asString(""))) {
             failure = ChatFailure.USAGE_LIMIT;
         }
     }
@@ -106,7 +106,7 @@ final class ClaudeStreamParser {
     private static JsonNode read(String line) {
         try {
             return JSON.readTree(line);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return JSON.missingNode();
         }
     }

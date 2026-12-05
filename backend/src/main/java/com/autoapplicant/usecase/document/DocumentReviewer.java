@@ -5,8 +5,6 @@ import com.autoapplicant.domain.document.WritingProfile;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.port.out.document.WritingProfileRepositoryPort;
 import com.autoapplicant.usecase.ai.AiOperations;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The drafter→reviewer pass: a fresh context critiques a draft
@@ -190,12 +190,12 @@ public class DocumentReviewer {
         try {
             JsonNode node = objectMapper.readTree(
                     AiResponseParser.extractJsonObject(AiResponseParser.sanitize(rawResponse)));
-            String revised = node.path("revisedContent").asText(null);
+            String revised = node.path("revisedContent").asString(null);
             if (revised == null || revised.isBlank()) {
                 throw new IllegalStateException("Reviewer returned no revised content");
             }
             List<String> critique = new ArrayList<>();
-            node.path("critique").forEach(c -> critique.add(c.asText()));
+            node.path("critique").forEach(c -> critique.add(c.asString("")));
             return new ReviewOutcome(revised, critique);
         } catch (Exception e) {
             throw new IllegalStateException("Document review failed: " + e.getMessage(), e);

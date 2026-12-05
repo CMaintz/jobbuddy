@@ -35,7 +35,6 @@ import com.autoapplicant.usecase.ai.QualityScoreRecorder;
 import com.autoapplicant.usecase.document.DocumentReviewer;
 import com.autoapplicant.usecase.document.LetterBrief;
 import com.autoapplicant.usecase.document.LetterGateLoop;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -45,6 +44,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The chat's documents come out of the app's own pipeline: the letter through the real

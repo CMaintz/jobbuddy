@@ -3,8 +3,6 @@ package com.autoapplicant.adapter.crawler;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -14,6 +12,10 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Crawls The Hub (thehub.io) by:
@@ -32,7 +34,11 @@ public class TheHubConnector extends AbstractJobSourceConnector {
     private static final int CONNECT_TIMEOUT_MS = 20_000;
     private static final int MAX_PAGES          = 25;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    // Sites end the JSON-LD block with a stray ";" or a second value; reading the first object
+    // keeps the structured posting, where Jackson 3's default would drop it for the page HTML.
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
 
     @Override
     public JobSource getSource() {
@@ -172,7 +178,7 @@ public class TheHubConnector extends AbstractJobSourceConnector {
     @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
             value = "REC_CATCH_EXCEPTION",
             justification = "Parses untrusted JSON-LD from external sites; objectMapper.readTree "
-                    + "throws the checked JsonProcessingException, and the catch must also absorb "
+                    + "throws JacksonException, and the catch must also absorb "
                     + "runtime failures so a single malformed script block skips to the next.")
     private String extractJsonLd(Document doc) {
         Elements scripts = doc.select("script[type=application/ld+json]");
@@ -202,10 +208,10 @@ public class TheHubConnector extends AbstractJobSourceConnector {
     private boolean isJobPosting(JsonNode node) {
         if (node == null || !node.isObject()) return false;
         JsonNode type = node.path("@type");
-        if (type.isTextual()) return "JobPosting".equals(type.asText());
+        if (type.isString()) return "JobPosting".equals(type.asString(""));
         if (type.isArray()) {
             for (JsonNode t : type) {
-                if ("JobPosting".equals(t.asText())) return true;
+                if ("JobPosting".equals(t.asString(""))) return true;
             }
         }
         return false;
@@ -218,7 +224,7 @@ public class TheHubConnector extends AbstractJobSourceConnector {
     @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
             value = "REC_CATCH_EXCEPTION",
             justification = "Parses untrusted JSON-LD from external sites; objectMapper.readTree "
-                    + "throws the checked JsonProcessingException, and the catch must also absorb "
+                    + "throws JacksonException, and the catch must also absorb "
                     + "runtime failures (NPE etc.) to fall back to the raw string.")
     private String buildContentFromJsonLd(String jsonLd, String jobUrl) {
         try {
@@ -243,9 +249,9 @@ public class TheHubConnector extends AbstractJobSourceConnector {
                 JsonNode value = salary.path("value");
                 if (value.has("minValue") || value.has("maxValue")) {
                     sb.append("Salary: ");
-                    if (value.has("minValue")) sb.append(value.path("minValue").asText());
-                    if (value.has("maxValue")) sb.append(" - ").append(value.path("maxValue").asText());
-                    String currency = salary.path("currency").asText(null);
+                    if (value.has("minValue")) sb.append(value.path("minValue").asString(""));
+                    if (value.has("maxValue")) sb.append(" - ").append(value.path("maxValue").asString(""));
+                    String currency = salary.path("currency").asString(null);
                     if (currency != null) sb.append(' ').append(currency);
                     sb.append('\n');
                 }
@@ -253,9 +259,8 @@ public class TheHubConnector extends AbstractJobSourceConnector {
 
             return sb.length() > 0 ? sb.toString() : jsonLd;
         } catch (Exception e) {
-            // Defensive: JSON-LD from external sites can be malformed — this parses
-            // untrusted data and must catch both the checked JsonProcessingException
-            // and runtime exceptions (NPE etc.). Fall back to the raw string.
+            // Defensive: JSON-LD from external sites can be malformed, so any parse or
+            // field-walk failure (JacksonException, NPE etc.) falls back to the raw string.
             return jsonLd;
         }
     }
@@ -266,7 +271,7 @@ public class TheHubConnector extends AbstractJobSourceConnector {
         for (String key : keys) {
             JsonNode val = node.path(key);
             if (!val.isMissingNode() && !val.isNull()) {
-                String text = val.isTextual() ? val.asText() : val.toString();
+                String text = val.isString() ? val.asString("") : val.toString();
                 if (!text.isBlank()) {
                     sb.append(label).append(": ").append(text).append('\n');
                     return;
@@ -277,9 +282,9 @@ public class TheHubConnector extends AbstractJobSourceConnector {
 
     private void appendOrganization(StringBuilder sb, JsonNode org) {
         if (org.isMissingNode()) return;
-        String name = org.path("name").asText(null);
+        String name = org.path("name").asString(null);
         if (name != null && !name.isBlank()) sb.append("Company: ").append(name).append('\n');
-        String website = org.path("sameAs").asText(null);
+        String website = org.path("sameAs").asString(null);
         if (website != null && !website.isBlank()) sb.append("Company URL: ").append(website).append('\n');
     }
 
@@ -287,8 +292,8 @@ public class TheHubConnector extends AbstractJobSourceConnector {
         if (loc.isMissingNode()) return;
         JsonNode addr = loc.path("address");
         if (!addr.isMissingNode()) {
-            String city    = addr.path("addressLocality").asText(null);
-            String country = addr.path("addressCountry").asText(null);
+            String city    = addr.path("addressLocality").asString(null);
+            String country = addr.path("addressCountry").asString(null);
             if (city != null || country != null) {
                 sb.append("Location: ");
                 if (city != null) sb.append(city);

@@ -7,8 +7,6 @@ import com.autoapplicant.domain.document.design.CvLayoutSpec;
 import com.autoapplicant.port.in.document.BuildCvLayoutUseCase;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -16,6 +14,8 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 
 /**
  * Turns a layout described in her words into a {@link CvLayoutSpec}, or changes the one she is
@@ -172,7 +172,7 @@ public class CvLayoutBuilderService implements BuildCvLayoutUseCase {
     private static Map<String, Object> parse(String reply) {
         try {
             return StrictJson.MAPPER.readValue(AiResponseParser.extractJsonObject(reply), JSON_OBJECT);
-        } catch (JsonProcessingException | IllegalArgumentException e) {
+        } catch (JacksonException | IllegalArgumentException e) {
             throw new InvalidReply("the reply was not one JSON object", e);
         }
     }
@@ -180,7 +180,7 @@ public class CvLayoutBuilderService implements BuildCvLayoutUseCase {
     private static String json(Map<String, Object> spec) {
         try {
             return StrictJson.MAPPER.writeValueAsString(spec);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("A parsed spec map always serialises", e);
         }
     }
