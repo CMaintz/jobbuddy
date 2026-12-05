@@ -13,12 +13,12 @@
     "test": "node --test \"test/*.test.js\""
   },
   "devDependencies": {
-    "@electron/fuses": "2.0.0",
+    "@electron/fuses": "2.1.0",
     "@eslint/js": "10.0.1",
-    "electron": "45.2.3",
+    "electron": "45.3.0",
     "electron-builder": "26.18.0",
-    "eslint": "10.0.0",
-    "globals": "17.13.0"
+    "eslint": "10.0.1",
+    "globals": "17.14.0"
   },
   "allowScripts": {
     "electron-winstaller": false

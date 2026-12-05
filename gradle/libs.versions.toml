@@ -2,14 +2,14 @@
 spring-boot = "4.2.0"
 spring-dependency-management = "1.1.7"
 java = "21"
-firebase-admin = "9.10.0"
-openai-java = "4.37.0"
+firebase-admin = "9.11.0"
+openai-java = "4.38.0"
 hypersistence-utils = "3.16.0"
 pgvector = "0.1.6"
-jsoup = "1.23.2"
+jsoup = "1.24.1"
 springdoc = "3.2.1"
 archunit = "1.5.1"
-pdfbox = "2.0.27"
+pdfbox = "2.0.28"
 
 [libraries]
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
