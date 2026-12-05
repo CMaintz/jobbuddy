@@ -1,6 +1,7 @@
 package com.autoapplicant.adapter.crawler;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
@@ -119,6 +120,20 @@ class SafeJsoupFetcherTest {
 
         assertThat(response.statusCode()).isEqualTo(NOT_FOUND);
         assertThat(response.body()).contains("not found");
+    }
+
+    @Test
+    void requireBodyRefusesARedirectToABlockedHostWithoutRequestingIt() {
+        assertThatThrownBy(() -> fetcher.requireBody(url(origin, "/to-internal"), html()))
+                .isInstanceOf(IOException.class);
+        assertThat(hits).containsExactly("/to-internal");
+    }
+
+    @Test
+    void requireBodyTreatsAnHttpErrorAsAFailure() throws IOException {
+        assertThatThrownBy(() -> fetcher.requireBody(url(origin, "/missing"), html()))
+                .isInstanceOf(IOException.class);
+        assertThat(fetcher.requireBody(url(origin, "/landing"), html())).contains("landed");
     }
 
     @Test

@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
@@ -68,10 +67,8 @@ public class TheHubConnector extends AbstractJobSourceConnector {
             }
             try {
                 Thread.sleep(config.delayMs());
-                Document doc = Jsoup.connect(jobUrl)
-                        .userAgent(USER_AGENT)
-                        .timeout(CONNECT_TIMEOUT_MS)
-                        .get();
+                Document doc = SafeJsoupFetcher.PUBLIC_ONLY
+                        .requireDocument(jobUrl, c -> c.userAgent(USER_AGENT).timeout(CONNECT_TIMEOUT_MS));
 
                 config.onJobFound().accept(toRawJobData(doc, jobUrl));
                 count++;
@@ -96,10 +93,8 @@ public class TheHubConnector extends AbstractJobSourceConnector {
         for (int page = 1; page <= maxPages && urls.size() < targetJobs; page++) {
             String pageUrl = JOBS_URL + "?page=" + page;
             try {
-                Document doc = Jsoup.connect(pageUrl)
-                        .userAgent(USER_AGENT)
-                        .timeout(CONNECT_TIMEOUT_MS)
-                        .get();
+                Document doc = SafeJsoupFetcher.PUBLIC_ONLY
+                        .requireDocument(pageUrl, c -> c.userAgent(USER_AGENT).timeout(CONNECT_TIMEOUT_MS));
 
                 Set<String> found = extractJobLinks(doc);
                 if (found.isEmpty()) {

@@ -6,7 +6,6 @@ import com.autoapplicant.port.out.crawler.CrawlConfig;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-import org.jsoup.Jsoup;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -111,7 +110,9 @@ public class JobdanmarkConnector extends AbstractJobSourceConnector {
         // Full page HTML — TextCleaningService/enrichment consume it as usual.
         String detailHtml;
         try {
-            detailHtml = Jsoup.connect(url).userAgent(USER_AGENT).timeout(15000).get().outerHtml();
+            detailHtml = SafeJsoupFetcher.PUBLIC_ONLY
+                    .requireDocument(url, c -> c.userAgent(USER_AGENT).timeout(15000))
+                    .outerHtml();
         } catch (Exception e) {
             log.warn("Jobdanmark: detail fetch failed for {} — using search metadata only", url);
             detailHtml = "<html><body><h1>" + item.path("title").asString("") + "</h1><p>"

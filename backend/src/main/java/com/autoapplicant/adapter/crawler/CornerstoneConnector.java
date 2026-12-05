@@ -4,9 +4,12 @@ import com.autoapplicant.config.AppProperties;
 import com.autoapplicant.domain.job.JobSource;
 import com.autoapplicant.domain.job.RawJobData;
 import com.autoapplicant.port.out.crawler.CrawlConfig;
+import java.net.URI;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jsoup.Jsoup;
@@ -35,6 +38,9 @@ public class CornerstoneConnector extends AbstractJobSourceConnector {
             "https://%s.csod.com/ux/ats/careersite/%d/home?c=%s";
     private static final String JOBS_API_TEMPLATE =
             "%srec-job-search/external/jobs";
+    /** Used when the career site does not embed its tenant-specific API host. */
+    private static final String FALLBACK_API_HOST = "https://uk.api.csod.com/";
+    private static final String CORNERSTONE_API_DOMAIN = ".api.csod.com";
 
     static final Pattern JWT_PATTERN = Pattern.compile(
             "(?:\"token\"|\"bearerToken\"|\"access_token\")\\s*:\\s*\"(eyJ[^\"]+)\"");
@@ -85,6 +91,32 @@ public class CornerstoneConnector extends AbstractJobSourceConnector {
         log.info("CSOD crawl complete: {} jobs from {} tenants", count, tenants.size());
     }
 
+    /**
+     * The jobs search endpoint on the API host the home page names, or on the global host when it
+     * names none. Empty unless that host is a public Cornerstone API host: the tenant's bearer
+     * token is posted there, and the pattern alone also matches a path such as
+     * {@code https://attacker.example/x.api.csod.com/}.
+     */
+    Optional<String> jobsApiUrl(String pageHtml) {
+        String apiHost = extractGroup(API_HOST_PATTERN, pageHtml);
+        if (apiHost == null) {
+            apiHost = FALLBACK_API_HOST;
+            log.info("CSOD: API host not found in page, using fallback: {}", apiHost);
+        }
+        String url = String.format(JOBS_API_TEMPLATE, apiHost);
+        boolean trusted = isCornerstoneApiHost(url) && UrlSafetyValidator.isSafeHttpUrl(url);
+        return trusted ? Optional.of(url) : Optional.empty();
+    }
+
+    private static boolean isCornerstoneApiHost(String url) {
+        try {
+            String host = URI.create(url).getHost();
+            return host != null && host.toLowerCase(Locale.ROOT).endsWith(CORNERSTONE_API_DOMAIN);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     private List<RawJobData> crawlTenant(AppProperties.CornerstoneOnDemand.Tenant tenant,
                                           CrawlConfig config) throws Exception {
         String tenantName = tenant.getName();
@@ -94,11 +126,8 @@ public class CornerstoneConnector extends AbstractJobSourceConnector {
         String homeUrl = String.format(HOME_URL_TEMPLATE, tenantName, siteId, tenantName);
         log.info("CSOD [{}]: fetching home page to extract JWT — {}", tenantName, homeUrl);
 
-        String pageHtml = Jsoup.connect(homeUrl)
-                .userAgent(USER_AGENT)
-                .timeout(20000)
-                .execute()
-                .body();
+        String pageHtml = SafeJsoupFetcher.PUBLIC_ONLY
+                .requireBody(homeUrl, c -> c.userAgent(USER_AGENT).timeout(20000));
 
         String jwt = extractGroup(JWT_PATTERN, pageHtml);
         if (jwt == null) {
@@ -106,15 +135,14 @@ public class CornerstoneConnector extends AbstractJobSourceConnector {
             return List.of();
         }
 
-        String apiHost = extractGroup(API_HOST_PATTERN, pageHtml);
-        if (apiHost == null) {
-            // Fallback to the global API host if the tenant-specific one isn't embedded
-            apiHost = "https://uk.api.csod.com/";
-            log.info("CSOD [{}]: API host not found in page, using fallback: {}", tenantName, apiHost);
+        Optional<String> namedApi = jobsApiUrl(pageHtml);
+        if (namedApi.isEmpty()) {
+            log.warn("CSOD [{}]: API host is not a resolvable public Cornerstone host - skipping tenant", tenantName);
+            return List.of();
         }
 
         // Phase 2: paginate through the jobs API
-        String jobsApiUrl = String.format(JOBS_API_TEMPLATE, apiHost);
+        String jobsApiUrl = namedApi.get();
         List<RawJobData> results = new ArrayList<>();
         int pageNumber = 1;
         int pageSize = 100;
