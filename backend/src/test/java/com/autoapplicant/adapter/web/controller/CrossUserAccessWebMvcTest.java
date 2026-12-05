@@ -13,6 +13,7 @@ import com.autoapplicant.domain.user.WorkExperience;
 import com.autoapplicant.port.in.auth.ProvisionFirebaseUserUseCase;
 import com.autoapplicant.port.in.auth.ResolveLinkedInUserUseCase;
 import com.autoapplicant.port.in.document.GetDocumentsForJobUseCase;
+import com.autoapplicant.port.in.document.ManageSavedCvLayoutsUseCase;
 import com.autoapplicant.port.in.job.*;
 import com.autoapplicant.port.in.matching.SubmitRecommendationFeedbackUseCase;
 import com.autoapplicant.port.in.user.*;
@@ -33,7 +34,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * Bob is logged in and knows the ids of Alice's rows. Each endpoint has to hand Bob's own id to
  * the use case, and a row he does not own has to come back as 404.
  */
-@WebMvcTest(controllers = {JobController.class, ProfileSectionController.class})
+@WebMvcTest(controllers = {JobController.class, ProfileSectionController.class, SavedCvLayoutController.class})
 @AutoConfigureMockMvc(addFilters = false)
 class CrossUserAccessWebMvcTest {
 
@@ -64,6 +65,7 @@ class CrossUserAccessWebMvcTest {
     @MockitoBean ManageSpokenLanguagesUseCase languageUseCase;
 
     @MockitoBean ManageCustomSectionsUseCase  customSections;
+    @MockitoBean ManageSavedCvLayoutsUseCase  cvLayouts;
     @MockitoBean SecurityContextHelper        secCtx;
     @MockitoBean ProvisionFirebaseUserUseCase provisionUser;
     @MockitoBean ResolveLinkedInUserUseCase   resolveLinkedInUser;
@@ -97,6 +99,24 @@ class CrossUserAccessWebMvcTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"companyName\":\"Hijacked\",\"title\":\"x\"}"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void renaming_someone_elses_cv_layout_is_404() throws Exception {
+        // The use case takes (userId, id) and the repository (id, userId): a swap here compiles.
+        when(cvLayouts.update(eq(bob), eq(alicesRow), any(), any()))
+                .thenThrow(new NotFoundException("CV layout not found"));
+
+        mvc.perform(patch("/api/v1/cv-layouts/" + alicesRow)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Taken\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleting_a_cv_layout_is_scoped_to_the_current_user() throws Exception {
+        mvc.perform(delete("/api/v1/cv-layouts/" + alicesRow)).andExpect(status().isNoContent());
+
+        verify(cvLayouts).delete(bob, alicesRow);
     }
 
     @Test

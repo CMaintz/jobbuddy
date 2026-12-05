@@ -470,6 +470,21 @@
     },
     "layout": {
       "template": "Skabelon",
+      "saved": {
+        "title": "Dine CV-layouts",
+        "current": "Nuværende tilpassede layout",
+        "saveAs": "Gem som CV-layout",
+        "save": "Gem",
+        "namePlaceholder": "Giv layoutet et navn",
+        "rename": "Omdøb",
+        "delete": "Slet",
+        "deleteConfirm": "Slet CV-layoutet \"{{name}}\"? CV'er, der bruger det, beholder deres udseende.",
+        "unusable": "Layoutet virker ikke længere. Omdøb eller slet det.",
+        "orderHint": "Layoutet bestemmer selv sektionernes rækkefølge. En skjult sektion forbliver skjult.",
+        "loadFailed": "Kunne ikke hente dine CV-layouts",
+        "saveFailed": "Kunne ikke gemme CV-layoutet",
+        "deleteFailed": "Kunne ikke slette CV-layoutet"
+      },
       "tpl": {
         "classic": {
           "label": "Klassisk",
