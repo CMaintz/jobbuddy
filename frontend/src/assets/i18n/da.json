@@ -532,7 +532,29 @@
       },
       "documentFont": "Dokumentskrifttype",
       "textSize": "Tekststørrelse",
-      "reset": "Nulstil"
+      "reset": "Nulstil",
+      "ai": {
+        "open": "Byg et layout med AI",
+        "intro": "Beskriv det layout, du vil have. Forhåndsvisningen viser det med dit eget CV. Intet gemmes, før du gemmer det.",
+        "placeholder": "f.eks. to kolonner, kompetencer i en sidebjælke til venstre, foto øverst til venstre",
+        "refinePlaceholder": "f.eks. flyt uddannelse under erfaring, smallere sidebjælke",
+        "example": {
+          "sidebar": "To kolonner med en fyldt sidebjælke til venstre",
+          "oneColumn": "Én kolonne, klassisk og rolig",
+          "band": "Navnet i et bånd øverst, foto til venstre"
+        },
+        "build": "Byg layout",
+        "refine": "Ret layout",
+        "working": "Arbejder...",
+        "colourHint": "Dine temafarver bevares, medmindre du beder om farver.",
+        "previewing": "Forhåndsvisningen viser layoutet med dit CV. Giv det et navn, og gem det for at bruge det.",
+        "save": "Gem layout",
+        "discard": "Kassér",
+        "close": "Luk",
+        "empty": "Ingen layoutindstilling kan det. Prøv med kolonner, sidebjælken, toppen, overskrifter eller rækkefølgen.",
+        "invalid": "Det blev ikke til et gyldigt layout, heller ikke i andet forsøg. Prøv med andre ord.",
+        "failed": "Layoutet kunne ikke bygges. Prøv igen."
+      }
     },
     "custom": {
       "sectionHeadingPlaceholder": "Sektionsoverskrift",
@@ -1914,7 +1936,8 @@
         "SKILL_EVIDENCE": "Kompetencebelæg",
         "WRITING_PROFILE": "Analyse af skrivestil",
         "RESUME_STYLE": "Designændringer af CV",
-        "GENERATION": "Andet"
+        "GENERATION": "Andet",
+        "CV_LAYOUT": "CV-layouts bygget med AI"
       }
     },
     "aiKey": {

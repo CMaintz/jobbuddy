@@ -7,6 +7,7 @@ import { TemplateType, SectionConfig, SectionTypography } from '../../models/res
 import { FONT_FAMILIES } from '../../data/font-families';
 import { SavedCvLayout, SavedCvLayoutsApiService } from '../../services/saved-cv-layouts-api.service';
 import { CvLayoutSketchComponent } from '../../shared/cv-layout-sketch.component';
+import { AiLayoutBuilderComponent } from './ai-layout-builder.component';
 import { NotifyService } from '../../../../shared/services/notify.service';
 
 const TEMPLATES: { type: TemplateType; label: string; description: string }[] = [
@@ -35,7 +36,7 @@ const TYPOGRAPHY_SECTIONS: { id: string; label: string }[] = [
 
 @Component({
   selector: 'app-layout-form',
-  imports: [FormsModule, DragDropModule, TranslateModule, CvLayoutSketchComponent],
+  imports: [FormsModule, DragDropModule, TranslateModule, CvLayoutSketchComponent, AiLayoutBuilderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './layout-form.component.html',
 })
@@ -59,6 +60,7 @@ export class LayoutFormComponent {
   readonly renamingId = signal<string | null>(null);
   readonly naming = signal(false);
   readonly saving = signal(false);
+  readonly building = signal(false);
 
   /** The name inputs appear on a click; without focus their Enter, Escape and blur never fire. */
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
@@ -86,7 +88,9 @@ export class LayoutFormComponent {
     return TYPOGRAPHY_SECTIONS.find(s => s.id === section.id)?.label ?? section.name;
   }
 
+  /** Closes the AI builder too: its preview would otherwise hide the layout she just picked. */
   selectTemplate(type: TemplateType): void {
+    this.building.set(false);
     this.state.updateSettings({ template: type });
   }
 
@@ -108,9 +112,17 @@ export class LayoutFormComponent {
    */
   pickSaved(layout: SavedCvLayout): void {
     if (!layout.usable || !layout.spec) return;
+    // Its preview would otherwise hide the layout she just picked.
+    this.building.set(false);
     this.state.updateSettings({
       template: 'custom', layoutSpec: structuredClone(layout.spec), savedLayoutId: layout.id,
     });
+  }
+
+  /** A layout she built with AI and saved: listed with the others and applied to this draft. */
+  layoutBuilt(layout: SavedCvLayout): void {
+    this.savedLayouts.update(list => [layout, ...list]);
+    this.pickSaved(layout);
   }
 
   saveCurrent(name: string): void {

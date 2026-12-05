@@ -532,7 +532,29 @@
       },
       "documentFont": "Document font",
       "textSize": "Text size",
-      "reset": "Reset"
+      "reset": "Reset",
+      "ai": {
+        "open": "Build a layout with AI",
+        "intro": "Describe the layout you want. The preview shows it with your own CV. Nothing is saved until you save it.",
+        "placeholder": "e.g. two columns, skills in a sidebar on the left, photo top left",
+        "refinePlaceholder": "e.g. move education under experience, narrower sidebar",
+        "example": {
+          "sidebar": "Two columns with a solid sidebar on the left",
+          "oneColumn": "One column, classic and calm",
+          "band": "Name in a band across the top, photo on the left"
+        },
+        "build": "Build layout",
+        "refine": "Change layout",
+        "working": "Working...",
+        "colourHint": "It keeps your theme colours unless you ask for colours.",
+        "previewing": "The preview shows this layout with your CV. Name it and save it to use it.",
+        "save": "Save layout",
+        "discard": "Discard",
+        "close": "Close",
+        "empty": "No layout setting can do that. Try columns, the sidebar, the header, headings or section order.",
+        "invalid": "That didn't turn into a valid layout, even on a second try. Try other words.",
+        "failed": "Building the layout failed. Try again."
+      }
     },
     "custom": {
       "sectionHeadingPlaceholder": "Section heading",
@@ -1914,7 +1936,8 @@
         "SKILL_EVIDENCE": "Skill evidence",
         "WRITING_PROFILE": "Writing style analysis",
         "RESUME_STYLE": "CV design changes",
-        "GENERATION": "Other"
+        "GENERATION": "Other",
+        "CV_LAYOUT": "CV layouts built with AI"
       }
     },
     "aiKey": {

@@ -1,0 +1,50 @@
+<div class="card p-3 bg-jb-surface-2 flex flex-col gap-2.5">
+  <div class="text-sm font-semibold text-jb-text">{{ 'resumeBuilder.layout.ai.open' | translate }}</div>
+  <div class="text-xs text-jb-text-dim">{{ 'resumeBuilder.layout.ai.intro' | translate }}</div>
+
+  @if (asks().length > 0) {
+    <ol class="flex flex-col gap-1 m-0 p-0 list-none">
+      @for (ask of asks(); track $index) {
+        <li class="text-xs text-jb-text-mid bg-jb-surface border border-jb-border rounded-md px-2 py-1">{{ ask }}</li>
+      }
+    </ol>
+  } @else {
+    <div class="flex flex-wrap gap-1.5">
+      @for (example of examples; track example) {
+        <button type="button" (click)="useExample(example)"
+          class="px-2.5 py-[6px] bg-jb-surface border border-jb-border rounded-md text-jb-text-mid text-xs cursor-pointer">
+          {{ example | translate }}
+        </button>
+      }
+    </div>
+  }
+
+  <textarea rows="2" class="input" style="resize:vertical;" maxlength="500"
+    [ngModel]="request()" (ngModelChange)="request.set($event)"
+    [placeholder]="(spec() ? 'resumeBuilder.layout.ai.refinePlaceholder' : 'resumeBuilder.layout.ai.placeholder') | translate"></textarea>
+  <jb-button block [disabled]="busy() || saving() || !request().trim()" (clicked)="send()">
+    {{ (busy() ? 'resumeBuilder.layout.ai.working'
+      : spec() ? 'resumeBuilder.layout.ai.refine' : 'resumeBuilder.layout.ai.build') | translate }}
+  </jb-button>
+  <div class="text-2xs text-jb-text-dim">{{ 'resumeBuilder.layout.ai.colourHint' | translate }}</div>
+
+  @if (notice(); as n) {
+    <div class="text-xs" [class.text-jb-danger]="n.error" [class.text-jb-text-mid]="!n.error">{{ n.key | translate }}</div>
+  }
+
+  @if (spec()) {
+    <div class="text-xs text-jb-text-mid">{{ 'resumeBuilder.layout.ai.previewing' | translate }}</div>
+    <input class="input text-xs" maxlength="80"
+      [placeholder]="'resumeBuilder.layout.saved.namePlaceholder' | translate"
+      [attr.aria-label]="'resumeBuilder.layout.saved.namePlaceholder' | translate"
+      [ngModel]="name()" (ngModelChange)="name.set($event)" (keydown.enter)="save()" />
+    <div class="flex gap-2 justify-end">
+      <button type="button" class="btn btn-sm" (click)="discard()">{{ 'resumeBuilder.layout.ai.discard' | translate }}</button>
+      <button type="button" class="btn btn-sm btn-primary" [disabled]="saving() || busy() || !name().trim()" (click)="save()">
+        {{ 'resumeBuilder.layout.ai.save' | translate }}
+      </button>
+    </div>
+  } @else {
+    <button type="button" class="btn btn-sm self-end" (click)="discard()">{{ 'resumeBuilder.layout.ai.close' | translate }}</button>
+  }
+</div>
