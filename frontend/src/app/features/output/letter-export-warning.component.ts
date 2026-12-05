@@ -14,7 +14,7 @@ import { LetterCheckState } from './letter-export-check';
     <jb-modal [width]="560" (closed)="cancelled.emit()">
       <span jb-modal-header class="text-md font-medium">{{ 'output.exportCheck.title' | translate }}</span>
       <p class="m-0 text-sm text-jb-text">{{ 'output.exportCheck.' + state() | translate }}</p>
-      <app-letter-gate-report class="-mx-[18px]" [structuredContent]="structuredContent()" />
+      <app-letter-gate-report class="mx-[-18px]" [structuredContent]="structuredContent()" />
       <ng-container jb-modal-footer>
         @if (canRecheck()) {
           <jb-button small icon="check" [disabled]="rechecking()" (clicked)="recheck.emit()">

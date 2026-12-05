@@ -24,7 +24,7 @@ export class JbButtonComponent {
   private static readonly DEFAULT = 'jb-btn bg-jb-surface-2 border border-jb-border text-jb-text';
   private static readonly PRIMARY = 'jb-btn-primary bg-jb-accent border';
   private static readonly GHOST = 'jb-btn-ghost bg-transparent border border-transparent text-jb-text-mid';
-  private static readonly SM = 'jb-btn-sm py-1 px-2 text-[11.5px]';
+  private static readonly SM = 'jb-btn-sm py-1 px-2';
 
   get classes(): string {
     let variant = JbButtonComponent.DEFAULT;

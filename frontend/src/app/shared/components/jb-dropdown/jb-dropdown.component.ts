@@ -21,8 +21,8 @@ import { Component, Input, signal, ChangeDetectionStrategy } from '@angular/core
         <ng-content select="[jb-trigger]" />
       </div>
       @if (open()) {
-        <div class="fixed inset-0 z-[5]" (click)="close()"></div>
-        <div class="absolute top-[calc(100%+6px)] z-[6] p-1.5 bg-jb-surface border border-jb-border-strong rounded-lg"
+        <div class="fixed inset-0 z-5" (click)="close()"></div>
+        <div class="absolute top-[calc(100%+6px)] z-6 p-1.5 bg-jb-surface border border-jb-border-strong rounded-lg"
              [style.width.px]="width"
              [class.right-0]="align === 'right'"
              [class.left-0]="align === 'left'"

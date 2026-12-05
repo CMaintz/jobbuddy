@@ -65,7 +65,7 @@
                     @if (layout.spec) {
                       <app-cv-layout-sketch class="w-14" [spec]="layout.spec" [themeColor]="settings.themeColor" />
                     }
-                    <span class="text-sm font-semibold text-jb-text break-words">{{ layout.name }}</span>
+                    <span class="text-sm font-semibold text-jb-text wrap-break-word">{{ layout.name }}</span>
                     @if (!layout.usable) {
                       <span class="text-2xs text-jb-text-faint">
                         {{ 'resumeBuilder.layout.saved.unusable' | translate }}
@@ -162,7 +162,7 @@
                   <div class="flex items-center gap-1.5">
                     <button class="rb-toggle" [class.active]="typo(sec.id).bold" (click)="setTypo(sec.id, { bold: !typo(sec.id).bold })"><b>B</b></button>
                     <button class="rb-toggle" [class.active]="typo(sec.id).italic" (click)="setTypo(sec.id, { italic: !typo(sec.id).italic })"><i>I</i></button>
-                    <input type="color" class="w-[26px] h-[26px] p-[1px] border border-jb-border rounded-sm bg-jb-surface-2 cursor-pointer"
+                    <input type="color" class="w-[26px] h-[26px] p-px border border-jb-border rounded-sm bg-jb-surface-2 cursor-pointer"
                       [value]="typo(sec.id).color ?? '#1f2937'"
                       (input)="setTypo(sec.id, { color: $any($event.target).value })" />
                     <button class="ml-auto text-2xs text-jb-text-dim bg-transparent border-none cursor-pointer"

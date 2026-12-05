@@ -3,10 +3,8 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 export type PillTone = 'neutral' | 'accent' | 'success' | 'info' | 'danger' | 'violet';
 
 /**
- * Full class names, never built as 'pill-' + tone: the pill rules sit in Tailwind's components
- * layer, and Tailwind keeps such a rule only when its whole name appears in the source. A
- * concatenated name leaves a tone styled only while some other file happens to spell it out;
- * otherwise its pills render as bare text.
+ * Full class names, never built as 'pill-' + tone, so a search for a tone's class finds every
+ * place that applies it.
  */
 export const PILL_CLASS: Record<PillTone, string> = {
   neutral: 'pill pill-neutral',

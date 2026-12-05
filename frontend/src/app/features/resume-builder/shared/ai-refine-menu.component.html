@@ -3,7 +3,7 @@
     ✦ {{ 'resumeBuilder.refine.ai' | translate }}
   </button>
   @if (open()) {
-    <div class="fixed inset-0 z-[90]" (click)="open.set(false)"></div>
+    <div class="fixed inset-0 z-90" (click)="open.set(false)"></div>
     <div class="airm-panel">
       @if (!preview()) {
         @if (sectionTemplates().length) {
