@@ -31,7 +31,7 @@ public class UserPersistenceAdapter implements UserRepositoryPort, UserLanguageP
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return repo.findFirstByEmailIgnoreCaseOrderByCreatedAtAsc(email).map(UserMapper::toDomain);
+        return repo.findByEmailIgnoringCase(email).map(UserMapper::toDomain);
     }
 
     @Override
@@ -42,11 +42,6 @@ public class UserPersistenceAdapter implements UserRepositoryPort, UserLanguageP
     @Override
     public Optional<User> findByFirebaseUid(String firebaseUid) {
         return repo.findByFirebaseUid(firebaseUid).map(UserMapper::toDomain);
-    }
-
-    @Override
-    public boolean existsByEmail(String email) {
-        return repo.existsByEmail(email);
     }
 
     @Override
