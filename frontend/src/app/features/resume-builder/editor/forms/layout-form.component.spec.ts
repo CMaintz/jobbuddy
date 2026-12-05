@@ -119,6 +119,18 @@ describe('LayoutFormComponent saved CV layouts', () => {
     expect(component.isUnsavedCustom).toBe(false);
   });
 
+  it('lists a layout built with AI and applies it to the draft', () => {
+    // Bug: the saved layout only reaches the picker after a reload, or the draft goes back to its
+    // old layout once the builder's preview closes.
+    const built = { ...saved('built', SIDEBAR_RIGHT), name: 'From AI' };
+
+    component.layoutBuilt(built);
+
+    expect(component.savedLayouts()[0]).toEqual(built);
+    expect(component.isSavedActive(built)).toBe(true);
+    expect(design().layoutSpec).toEqual(SIDEBAR_RIGHT);
+  });
+
   it('saves once when she presses Enter again while the save is still running', () => {
     api.create.mockReturnValue(NEVER);
     state.updateSettings({ template: 'custom', layoutSpec: { columns: 1 } });

@@ -20,6 +20,7 @@ import {
   SectionConfig,
 } from '../models/resume-builder.models';
 import { ResumeDraftApiService } from './resume-draft-api.service';
+import { CvLayoutSpec } from '../../../core/models/resume-design.model';
 import { ResumeDesignSource } from './resume-design';
 import { withOfferedFonts } from '../data/font-families';
 import { ResumeDraft } from '../models/resume-builder.models';
@@ -63,6 +64,12 @@ export class ResumeStateService {
   private _styleProposal = signal<Partial<ResumeSettings> | null>(null);
   /** The settings from before the last accepted style change. */
   private _styleUndo = signal<ResumeSettings | null>(null);
+  /**
+   * A layout from the AI layout builder she is previewing. Apart from the style proposal because
+   * the style panel can be open beside the builder: its Accept would otherwise commit an unsaved
+   * layout, and each panel's proposal would overwrite the other's.
+   */
+  private _layoutPreview = signal<CvLayoutSpec | null>(null);
 
   readonly resumeData = this._resumeData.asReadonly();
   readonly settings = this._settings.asReadonly();
@@ -75,11 +82,17 @@ export class ResumeStateService {
   readonly isSaving = this._isSaving.asReadonly();
   readonly styleProposal = this._styleProposal.asReadonly();
   readonly canUndoStyle = computed(() => this._styleUndo() !== null);
+  readonly layoutPreview = this._layoutPreview.asReadonly();
 
-  /** What the preview renders: the saved settings with any pending style proposal over them. */
+  /**
+   * What the preview renders: the saved settings with any pending style proposal over them, and
+   * any previewed layout over that.
+   */
   readonly previewSettings = computed<ResumeSettings>(() => {
     const proposal = this._styleProposal();
-    return proposal ? { ...this._settings(), ...proposal } : this._settings();
+    const withStyle = proposal ? { ...this._settings(), ...proposal } : this._settings();
+    const layout = this._layoutPreview();
+    return layout ? { ...withStyle, template: 'custom', layoutSpec: layout, savedLayoutId: undefined } : withStyle;
   });
 
   readonly personalInfo = computed(() => this._resumeData().personalInfo);
@@ -211,7 +224,7 @@ export class ResumeStateService {
     this._draftId.set(draft.id ?? null);
     this._draftJobId.set(draft.jobId ?? null);
     this._isDirty.set(false);
-    this.forgetStyleChanges();
+    this.forgetPreviews();
   }
 
   prefillFromProfile(data: FullProfileData): void {
@@ -438,17 +451,36 @@ export class ResumeStateService {
     this._isDirty.set(true);
   }
 
+  // ── Layout previews ───────────────────────────────────────────────────────
+  /**
+   * Shows `spec` as the draft's layout in the preview; nothing is saved. Unlike a style proposal
+   * it survives edits to the draft, so she can adjust her CV while she decides on the layout.
+   */
+  previewLayout(spec: CvLayoutSpec): void {
+    this._layoutPreview.set(spec);
+  }
+
+  clearLayoutPreview(): void {
+    this._layoutPreview.set(null);
+  }
+
   /** The state is app-wide, so a proposal or undo must not outlive the draft it was made for. */
   private forgetStyleChanges(): void {
     this._styleProposal.set(null);
     this._styleUndo.set(null);
   }
 
+  /** Like the style proposal, a previewed layout belongs to the draft it was built over. */
+  private forgetPreviews(): void {
+    this.forgetStyleChanges();
+    this._layoutPreview.set(null);
+  }
+
   resetToEmpty(): void {
     this._resumeData.set({ ...INITIAL_RESUME_DATA });
     this._settings.set({ ...INITIAL_SETTINGS });
     this._isDirty.set(false);
-    this.forgetStyleChanges();
+    this.forgetPreviews();
   }
 
   publishDraft(): Observable<ResumeDraft> {
