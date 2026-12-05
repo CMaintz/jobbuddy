@@ -1,5 +1,12 @@
 package com.autoapplicant.domain.document.design;
 
+import static com.autoapplicant.domain.document.design.CvLayoutVocabulary.DEFAULT_COLUMNS;
+
+import com.autoapplicant.domain.document.design.CvLayoutVocabulary.Choice;
+import com.autoapplicant.domain.document.design.CvLayoutVocabulary.Colour;
+import com.autoapplicant.domain.document.design.CvLayoutVocabulary.Flag;
+import com.autoapplicant.domain.document.design.CvLayoutVocabulary.Group;
+import com.autoapplicant.domain.document.design.CvLayoutVocabulary.Num;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -10,75 +17,40 @@ import java.util.regex.Pattern;
 
 /**
  * Reads a {@link CvLayoutSpec} out of the JSON the client sent (as Jackson's maps, lists,
- * strings, numbers and booleans). Strict on purpose: a key, type or value outside the
- * vocabulary is refused rather than repaired, because the spec is stored and replayed, and a
- * value quietly clamped today is one nobody notices is wrong.
+ * strings, numbers and booleans), checking it against {@link CvLayoutVocabulary}. Strict on
+ * purpose: a key, type or value outside the vocabulary is refused rather than repaired, because
+ * the spec is stored and replayed, and a value quietly clamped today is one nobody notices is wrong.
  */
 final class CvLayoutSpecParser {
 
     private static final Pattern HEX = Pattern.compile("#[0-9a-fA-F]{6}");
     private static final int MAX_SECTIONS = CvLayoutSpec.SECTION_IDS.size();
 
-    private static final Set<String> TOP_KEYS = Set.of("columns", "side", "header", "sections", "headings",
-            "typography", "palette", "dividers", "icons");
-
-    private static final Range SIDE_WIDTH = new Range(25, 40);
-    private static final Range TRACKING = new Range(0, CvLayoutSpec.MAX_TRACKING_EM);
-    private static final Range SCALE = new Range(0.85, 1.2);
-    private static final Range HEADING_SCALE = new Range(0.8, 1.5);
-
-    private static final List<String> MAIN_DEFAULT =
-            List.of("summary", "experience", "education", "projects", "custom");
-    private static final List<String> SIDE_DEFAULT =
-            List.of("skills", "languages", "certifications", "strengths", "socials");
-
-    private record Range(double min, double max) {}
+    private static final Set<String> TOP_KEYS = CvLayoutVocabulary.topKeys();
+    private static final Set<String> SECTIONS_KEYS = Set.of("main", "side");
 
     private CvLayoutSpecParser() {}
 
     static CvLayoutSpec parse(Map<String, ?> raw) {
         Obj spec = new Obj("layout", raw, TOP_KEYS);
         int columns = spec.columns();
+        Obj side = spec.object(CvLayoutVocabulary.SIDE);
+        Obj header = spec.object(CvLayoutVocabulary.HEADER);
+        Obj headings = spec.object(CvLayoutVocabulary.HEADINGS);
+        Obj typography = spec.object(CvLayoutVocabulary.TYPOGRAPHY);
+        Obj palette = spec.object(CvLayoutVocabulary.PALETTE);
+        Obj dividers = spec.object(CvLayoutVocabulary.DIVIDERS);
         return new CvLayoutSpec(
                 columns,
-                side(spec.object("side", Set.of("width", "position", "fill"))),
-                header(spec.object("header", Set.of("style", "photo"))),
-                sections(spec.object("sections", Set.of("main", "side")), columns),
-                headings(spec.object("headings", Set.of("transform", "rule", "accent", "tracking"))),
-                typography(spec.object("typography", Set.of("scale", "headingScale"))),
-                palette(spec.object("palette", Set.of("accent", "text"))),
-                dividers(spec.object("dividers", Set.of("sections", "columns"))),
-                spec.bool("icons", true));
-    }
-
-    private static CvLayoutSpec.Side side(Obj side) {
-        return new CvLayoutSpec.Side(side.number("width", SIDE_WIDTH, 32),
-                side.oneOf("position", Set.of("left", "right"), "right"),
-                side.oneOf("fill", Set.of("none", "tint", "solid"), "tint"));
-    }
-
-    private static CvLayoutSpec.Header header(Obj header) {
-        return new CvLayoutSpec.Header(header.oneOf("style", Set.of("plain", "rule", "band"), "rule"),
-                header.oneOf("photo", Set.of("left", "right", "none"), "right"));
-    }
-
-    private static CvLayoutSpec.Headings headings(Obj headings) {
-        return new CvLayoutSpec.Headings(headings.oneOf("transform", Set.of("uppercase", "none"), "uppercase"),
-                headings.bool("rule", true), headings.bool("accent", true),
-                headings.number("tracking", TRACKING, 0.08));
-    }
-
-    private static CvLayoutSpec.Typography typography(Obj typography) {
-        return new CvLayoutSpec.Typography(typography.number("scale", SCALE, 1),
-                typography.number("headingScale", HEADING_SCALE, 1));
-    }
-
-    private static CvLayoutSpec.Palette palette(Obj palette) {
-        return new CvLayoutSpec.Palette(palette.color("accent"), palette.color("text"));
-    }
-
-    private static CvLayoutSpec.Dividers dividers(Obj dividers) {
-        return new CvLayoutSpec.Dividers(dividers.bool("sections", false), dividers.bool("columns", false));
+                new CvLayoutSpec.Side(side.number("width"), side.oneOf("position"), side.oneOf("fill")),
+                new CvLayoutSpec.Header(header.oneOf("style"), header.oneOf("photo")),
+                sections(new Obj("layout.sections", spec.values().get("sections"), SECTIONS_KEYS), columns),
+                new CvLayoutSpec.Headings(headings.oneOf("transform"), headings.bool("rule"),
+                        headings.bool("accent"), headings.number("tracking")),
+                new CvLayoutSpec.Typography(typography.number("scale"), typography.number("headingScale")),
+                new CvLayoutSpec.Palette(palette.color("accent"), palette.color("text")),
+                new CvLayoutSpec.Dividers(dividers.bool("sections"), dividers.bool("columns")),
+                spec.bool(CvLayoutVocabulary.ICONS));
     }
 
     /**
@@ -96,7 +68,7 @@ final class CvLayoutSpecParser {
     private static CvLayoutSpec.Sections defaultSections(int columns) {
         return columns == 1
                 ? new CvLayoutSpec.Sections(CvLayoutSpec.SECTION_IDS, List.of())
-                : new CvLayoutSpec.Sections(MAIN_DEFAULT, SIDE_DEFAULT);
+                : new CvLayoutSpec.Sections(CvLayoutVocabulary.MAIN_DEFAULT, CvLayoutVocabulary.SIDE_DEFAULT);
     }
 
     /** Each section prints once, and only a second column can hold side sections. */
@@ -111,23 +83,25 @@ final class CvLayoutSpecParser {
         return new IllegalArgumentException("Invalid CV layout: " + path + " " + problem);
     }
 
-    /** One JSON object of the spec, with the keys it may hold. An absent object reads as empty. */
-    private record Obj(String path, Map<?, ?> values) {
+    /**
+     * One JSON object of the spec, with the keys it may hold. An absent object reads as empty.
+     * {@code group} is null for the objects that are not a vocabulary group (the top level and
+     * {@code sections}), which read their keys by hand.
+     */
+    private record Obj(String path, Map<?, ?> values, Group group) {
 
         Obj(String path, Object raw, Set<String> allowed) {
-            this(path, asMap(path, raw));
-            for (Object key : values.keySet()) {
+            this(path, asMap(path, raw, allowed), (Group) null);
+        }
+
+        private static Map<?, ?> asMap(String path, Object raw, Set<String> allowed) {
+            if (raw == null) return Map.of();
+            if (!(raw instanceof Map<?, ?> map)) throw invalid(path, "is not an object");
+            for (Object key : map.keySet()) {
                 // The key itself is untrusted, so it is not echoed back.
                 if (!allowed.contains(key)) throw invalid(path, "has an unknown key");
             }
-        }
-
-        private static Map<?, ?> asMap(String path, Object raw) {
-            if (raw == null) return Map.of();
-            if (raw instanceof Map<?, ?> map) {
-                return map;
-            }
-            throw invalid(path, "is not an object");
+            return map;
         }
 
         /** Null reads as absent, as it does for every other key, so a client may send unset fields. */
@@ -135,42 +109,52 @@ final class CvLayoutSpecParser {
             return values.get(key) == null;
         }
 
-        Obj object(String key, Set<String> allowed) {
-            return new Obj(path + "." + key, values.get(key), allowed);
+        Obj object(Group of) {
+            String child = path + "." + of.key();
+            return new Obj(child, asMap(child, values.get(of.key()), of.keys()), of);
         }
 
         int columns() {
             Object v = values.get("columns");
-            if (v == null) return 2;
+            if (v == null) return DEFAULT_COLUMNS;
             if (v instanceof Integer i && (i == 1 || i == 2)) return i;
             throw invalid(path + ".columns", "must be 1 or 2");
         }
 
-        String oneOf(String key, Set<String> allowed, String fallback) {
+        String oneOf(String key) {
+            Choice choice = group.field(key, Choice.class);
             Object v = values.get(key);
-            if (v == null) return fallback;
-            if (v instanceof String s && allowed.contains(s)) return s;
-            throw invalid(path + "." + key, "must be one of " + String.join(", ", allowed.stream().sorted().toList()));
+            if (v == null) return choice.fallback();
+            if (v instanceof String s && choice.values().contains(s)) return s;
+            throw invalid(path + "." + key, "must be one of " + String.join(", ", choice.values().stream().sorted().toList()));
         }
 
-        boolean bool(String key, boolean fallback) {
-            Object v = values.get(key);
-            if (v == null) return fallback;
+        boolean bool(String key) {
+            return bool(group.field(key, Flag.class));
+        }
+
+        boolean bool(Flag flag) {
+            Object v = values.get(flag.key());
+            if (v == null) return flag.fallback();
             if (v instanceof Boolean b) return b;
-            throw invalid(path + "." + key, "must be true or false");
+            throw invalid(path + "." + flag.key(), "must be true or false");
         }
 
-        double number(String key, Range range, double fallback) {
+        double number(String key) {
+            Num num = group.field(key, Num.class);
             Object v = values.get(key);
-            if (v == null) return fallback;
+            if (v == null) return num.fallback();
             if (v instanceof Number n) {
                 double d = n.doubleValue();
-                if (d >= range.min() && d <= range.max()) return d;
+                if (d >= num.min() && d <= num.max()) return d;
             }
-            throw invalid(path + "." + key, "must be a number from " + range.min() + " to " + range.max());
+            throw invalid(path + "." + key, "must be a number from " + num.min() + " to " + num.max());
         }
 
         String color(String key) {
+            // Kept though the result is unused: it fails fast when a colour is read here but never
+            // declared in the vocabulary, which would leave it out of the builder's prompt.
+            group.field(key, Colour.class);
             Object v = values.get(key);
             if (v == null) return null;
             if (v instanceof String s && HEX.matcher(s).matches()) return s.toLowerCase(Locale.ROOT);

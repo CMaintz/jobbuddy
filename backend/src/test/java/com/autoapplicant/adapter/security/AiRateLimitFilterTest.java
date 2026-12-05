@@ -42,6 +42,7 @@ class AiRateLimitFilterTest {
             "POST, /api/v1/ai/parse-cv",
             "POST, /api/v1/ai/refine",
             "POST, /api/v1/ai/resume-style",
+            "POST, /api/v1/ai/cv-layout",
             "POST, /api/v1/profile/import/cv-pdf",
             "POST, /api/v1/users/me/import/linkedin-pdf",
             "POST, /api/v1/users/me/writing-style/analyze",

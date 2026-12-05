@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { DocumentTheme, StructuredDocument } from '../models/structured-document.model';
 import { Profile } from '../models/user.model';
 import { GeneratedDocument } from '../models/generated-document.model';
-import { ResumeStyle } from '../models/resume-design.model';
+import { CvLayoutSpec, ResumeStyle } from '../models/resume-design.model';
 
 export interface StructuredCvGenerateRequest {
   jobId?: string;
@@ -212,6 +212,15 @@ export class AiApiService {
    */
   proposeResumeStyle(request: string, current: ResumeStyle): Observable<ResumeStyle> {
     return this.http.post<ResumeStyle>('/api/v1/ai/resume-style', { request, current });
+  }
+
+  /**
+   * A CV layout described in words, or a change to `current`, as a whole spec the server has
+   * validated. Fails with 422 code LAYOUT_EMPTY when no layout key covers the request and
+   * LAYOUT_INVALID when the model's reply stayed outside the vocabulary.
+   */
+  buildCvLayout(request: string, current: CvLayoutSpec | null): Observable<CvLayoutSpec> {
+    return this.http.post<CvLayoutSpec>('/api/v1/ai/cv-layout', { request, current });
   }
 
   /** Fresh-context reviewer pass: critiques the draft against the posting and revises it. */

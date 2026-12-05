@@ -17,6 +17,15 @@
         </div>
       </div>
 
+      <!-- Outside the saved-layouts block, which is hidden until she has a layout to show. -->
+      @if (building()) {
+        <app-ai-layout-builder (saved)="layoutBuilt($event)" (closed)="building.set(false)" />
+      } @else {
+        <button type="button" class="rb-toggle text-xs self-start" (click)="building.set(true)">
+          {{ 'resumeBuilder.layout.ai.open' | translate }}
+        </button>
+      }
+
       <!-- Saved CV layouts -->
       @if (savedLayouts().length > 0 || isCustom) {
         <div>

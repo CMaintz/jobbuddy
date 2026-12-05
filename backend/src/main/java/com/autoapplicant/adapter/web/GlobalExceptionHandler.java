@@ -5,6 +5,7 @@ import com.autoapplicant.domain.chat.ChatRejectedException;
 import com.autoapplicant.domain.common.AccountExistsException;
 import com.autoapplicant.domain.common.CvParseException;
 import com.autoapplicant.domain.common.NotFoundException;
+import com.autoapplicant.domain.document.design.CvLayoutRejectedException;
 import com.autoapplicant.domain.document.design.ResumeStyleRejectedException;
 import com.autoapplicant.domain.document.structured.LetterChangedDuringCheckException;
 import com.autoapplicant.port.out.document.DocumentRendererBusyException;
@@ -91,6 +92,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResumeStyleRejectedException.class)
     public ResponseEntity<ApiError> handleStyleRejected(ResumeStyleRejectedException ex, WebRequest req) {
         return error(HttpStatus.UNPROCESSABLE_ENTITY, "STYLE_" + ex.reason().name(), ex.getMessage(), req);
+    }
+
+    /** The request was fine but the model's answer was not a layout the renderer can draw. */
+    @ExceptionHandler(CvLayoutRejectedException.class)
+    public ResponseEntity<ApiError> handleLayoutRejected(CvLayoutRejectedException ex, WebRequest req) {
+        return error(HttpStatus.UNPROCESSABLE_ENTITY, "LAYOUT_" + ex.reason().name(), ex.getMessage(), req);
     }
 
     @ExceptionHandler({SecurityException.class, AccessDeniedException.class})

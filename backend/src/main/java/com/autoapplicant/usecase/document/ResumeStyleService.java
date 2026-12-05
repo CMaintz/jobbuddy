@@ -8,10 +8,7 @@ import com.autoapplicant.domain.document.design.ResumeStyleRules;
 import com.autoapplicant.port.in.document.ProposeResumeStyleUseCase;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
 import com.autoapplicant.usecase.ai.AiOperations;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.concurrent.CompletableFuture;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
@@ -24,15 +21,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class ResumeStyleService implements ProposeResumeStyleUseCase {
-
-    /*
-     * Unknown keys must fail the parse, not be skipped: a reply with "layout" or a misspelt
-     * "colour" is a reply the checks never looked at, and skipping it would preview a partial patch.
-     */
-    private static final ObjectMapper STRICT_JSON = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true)
-            .configure(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, true)
-            .setSerializationInclusion(JsonInclude.Include.NON_NULL);
 
     private static final String SYSTEM_PROMPT = """
             You change how a CV looks by editing its design settings. You never touch its text.
@@ -84,7 +72,7 @@ public class ResumeStyleService implements ProposeResumeStyleUseCase {
 
     private static ResumeStyle parse(String reply) {
         try {
-            return STRICT_JSON.readValue(AiResponseParser.extractJsonObject(reply), ResumeStyle.class);
+            return StrictJson.MAPPER.readValue(AiResponseParser.extractJsonObject(reply), ResumeStyle.class);
         } catch (JsonProcessingException | IllegalArgumentException e) {
             throw new ResumeStyleRejectedException(Reason.INVALID, "The reply was not a valid style patch", e);
         }
@@ -92,7 +80,7 @@ public class ResumeStyleService implements ProposeResumeStyleUseCase {
 
     private static String json(ResumeStyle style) {
         try {
-            return STRICT_JSON.writeValueAsString(style);
+            return StrictJson.MAPPER.writeValueAsString(style);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("A style record always serialises", e);
         }

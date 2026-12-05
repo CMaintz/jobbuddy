@@ -82,4 +82,13 @@ public record CvLayoutSpec(
     public static CvLayoutSpec parse(Map<String, ?> raw) {
         return CvLayoutSpecParser.parse(raw);
     }
+
+    /**
+     * The vocabulary {@link #parse} accepts, one key per line with its values, default and
+     * meaning, in English. Built from the same declarations the parser checks against, so a
+     * prompt that includes it cannot offer a key or value the parser refuses.
+     */
+    public static String vocabulary() {
+        return CvLayoutVocabulary.describe();
+    }
 }
