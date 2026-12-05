@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 public class CvLayoutBuilderService implements BuildCvLayoutUseCase {
 
     private static final String PALETTE = "palette";
+    private static final String SECTIONS = "sections";
 
     private static final TypeReference<Map<String, Object>> JSON_OBJECT = new TypeReference<>() {};
 
@@ -54,7 +55,7 @@ public class CvLayoutBuilderService implements BuildCvLayoutUseCase {
             When you write "sections", place every section id in one of the lists unless she asks to
             leave a section out; a section in neither list does not print.
             When a current layout is given, change only what she asks for and repeat every other key
-            of the current layout unchanged: a key you leave out goes back to its default.
+            of the current layout unchanged.
             If she asks for something these keys cannot do, reply {}.""".formatted(CvLayoutSpec.vocabulary());
 
     private final ChatProviderPort aiProvider;
@@ -115,7 +116,7 @@ public class CvLayoutBuilderService implements BuildCvLayoutUseCase {
         Map<String, Object> reply = parse(replyText);
         // Checked before the palette is carried over, or "{}" would come back as her palette alone.
         if (reply.isEmpty()) throw new CvLayoutRejectedException(Reason.EMPTY, "The request names no layout change");
-        Map<String, Object> spec = withPalette(reply, current, colours);
+        Map<String, Object> spec = withPalette(over(current, reply), current, colours);
         if (spec.isEmpty()) throw new CvLayoutRejectedException(Reason.EMPTY, "The reply only changed colours");
         CvLayoutSpec parsed = validated(spec);
         if (current != null && parsed.equals(CvLayoutSpec.parse(current))) {
@@ -135,6 +136,29 @@ public class CvLayoutBuilderService implements BuildCvLayoutUseCase {
         if (!colours || !reply.containsKey(PALETTE)) spec.put(PALETTE, kept);
         if (spec.get(PALETTE) == null) spec.remove(PALETTE);
         return spec;
+    }
+
+    /**
+     * The reply laid over the current layout, a group at a time, so a model that answers a refine
+     * turn with only what it changed does not reset her other choices to their defaults. Section
+     * placement is replaced whole: merged per column, moving to one column would keep the old side
+     * list and be refused.
+     */
+    private static Map<String, Object> over(Map<String, Object> current, Map<String, Object> reply) {
+        if (current == null) return reply;
+        Map<String, Object> merged = new LinkedHashMap<>(current);
+        merged.remove(PALETTE);
+        reply.forEach((key, value) -> {
+            if (value instanceof Map<?, ?> group && merged.get(key) instanceof Map<?, ?> was
+                    && !SECTIONS.equals(key)) {
+                Map<Object, Object> both = new LinkedHashMap<>(was);
+                both.putAll(group);
+                merged.put(key, both);
+            } else {
+                merged.put(key, value);
+            }
+        });
+        return merged;
     }
 
     private static CvLayoutSpec validated(Map<String, Object> spec) {

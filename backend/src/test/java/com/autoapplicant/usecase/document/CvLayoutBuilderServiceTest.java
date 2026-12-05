@@ -75,6 +75,38 @@ class CvLayoutBuilderServiceTest {
                 .contains("narrower sidebar");
     }
 
+    /**
+     * Bug caught: a model that answers a refine turn with only the keys it changed resets every
+     * other choice she made to its default.
+     */
+    @Test
+    void aPartialRefineReplyKeepsTheRestOfTheCurrentLayout() {
+        ScriptedReplies model = new ScriptedReplies("{\"side\":{\"width\":28}}");
+        Map<String, Object> current = Map.of("columns", 2, "header", Map.of("style", "band"),
+                "side", Map.of("width", 35, "position", "right"));
+
+        Map<String, Object> spec = new CvLayoutBuilderService(model).build("narrower sidebar", current).join();
+
+        assertThat(spec).containsEntry("header", Map.of("style", "band"))
+                .containsEntry("side", Map.of("width", 28, "position", "right"));
+    }
+
+    /**
+     * Bug caught: section lists are merged key by key, so going to one column keeps her old side
+     * list and the layout is refused as a one-column layout with side sections.
+     */
+    @Test
+    void aRefineReplyReplacesTheSectionPlacementWhole() {
+        ScriptedReplies model = new ScriptedReplies(
+                "{\"columns\":1,\"sections\":{\"main\":[\"summary\",\"experience\",\"skills\"]}}");
+        Map<String, Object> current = Map.of("columns", 2,
+                "sections", Map.of("main", List.of("summary", "experience"), "side", List.of("skills")));
+
+        Map<String, Object> spec = new CvLayoutBuilderService(model).build("one column", current).join();
+
+        assertThat(spec).containsEntry("sections", Map.of("main", List.of("summary", "experience", "skills")));
+    }
+
     /** Bug caught: an invalid current spec is sent to the model instead of being refused. */
     @Test
     void refusesAnInvalidCurrentSpecWithoutCallingTheModel() {
