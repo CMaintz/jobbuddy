@@ -4,7 +4,7 @@
         <jb-icon name="search" [size]="12" />
         <input [(ngModel)]="query" (ngModelChange)="onQueryChange($event)"
           [placeholder]="(semanticMode ? 'jobFeed.searchSemanticPlaceholder' : 'jobFeed.searchPlaceholder') | translate"
-          class="border-none bg-none outline-none text-jb-text text-sm flex-1" />
+          class="border-none bg-none outline-hidden text-jb-text text-sm flex-1" />
         <button (click)="toggleSemanticMode()" [title]="'jobFeed.semanticTooltip' | translate"
           class="flex items-center gap-1 px-1.5 py-0.5 rounded cursor-pointer text-2xs border"
           [style.background]="semanticMode ? 'var(--jb-accent-soft)' : 'transparent'"
@@ -22,7 +22,7 @@
     <!-- 3-column layout -->
     <div class="flex-1 grid min-h-0 overflow-hidden grid-cols-1 md:grid-cols-[360px_1fr]">
       <!-- Left: filters over the list -->
-      <div class="flex flex-col min-h-0 border-r border-jb-border md:!flex"
+      <div class="flex flex-col min-h-0 border-r border-jb-border md:flex!"
            [class.hidden]="mobilePanel() === 'detail'">
 
       <!-- Filter bar: collapsed to a toggle so the list and the posting get the width -->
@@ -237,7 +237,7 @@
       </div>
 
       <!-- Right: the posting, and the case for it -->
-      <div class="overflow-y-auto p-5 jb-scroll md:!block"
+      <div class="overflow-y-auto p-5 jb-scroll md:block!"
            [class.hidden]="mobilePanel() !== 'detail'">
         <!-- Mobile back button -->
         <button class="flex md:hidden items-center gap-1.5 mb-3 text-sm text-jb-text-dim"

@@ -14,7 +14,7 @@
     }
     @if (r.stale && r.gate) {
       <div class="flex items-start gap-1.5 text-xs text-jb-text-mid mb-2">
-        <jb-icon name="lightbulb" [size]="11" class="mt-[1px] flex-shrink-0" [style.color]="'var(--jb-accent-2)'" />
+        <jb-icon name="lightbulb" [size]="11" class="mt-px shrink-0" [style.color]="'var(--jb-accent-2)'" />
         <span>{{ 'output.gate.stale' | translate }}</span>
       </div>
     }
@@ -23,7 +23,7 @@
         @for (p of failedPoints(); track p.point) {
           <div class="text-xs">
             <div class="flex items-start gap-1.5">
-              <jb-icon name="x-circle" [size]="11" class="mt-[1px] flex-shrink-0" [style.color]="'var(--jb-danger)'" />
+              <jb-icon name="x-circle" [size]="11" class="mt-px shrink-0" [style.color]="'var(--jb-danger)'" />
               <span class="leading-relaxed text-jb-text-mid">
                 <span class="text-jb-text font-medium">{{ 'output.gate.point.' + p.point | translate }}:</span>
                 {{ p.reason }}

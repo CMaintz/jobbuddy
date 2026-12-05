@@ -172,7 +172,7 @@
                   <div class="flex flex-col gap-1.5">
                     @for (claim of consistencyBrief(); track claim) {
                       <div class="flex items-start gap-2 text-sm">
-                        <jb-icon name="clipboard" [size]="12" class="text-jb-accent mt-0.5 flex-shrink-0" />
+                        <jb-icon name="clipboard" [size]="12" class="text-jb-accent mt-0.5 shrink-0" />
                         <span class="text-jb-text-mid leading-relaxed">{{ claim }}</span>
                       </div>
                     }
@@ -187,7 +187,7 @@
                   <div class="flex flex-col gap-1.5">
                     @for (q of questionsToAsk(); track q) {
                       <div class="flex items-start gap-2 text-sm">
-                        <jb-icon name="chat" [size]="12" class="text-jb-info mt-0.5 flex-shrink-0" />
+                        <jb-icon name="chat" [size]="12" class="text-jb-info mt-0.5 shrink-0" />
                         <span class="text-jb-text-mid leading-relaxed">{{ q }}</span>
                       </div>
                     }

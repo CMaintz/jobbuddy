@@ -1,7 +1,7 @@
 @if (isAdmin) {
 <div class="py-3.5 border-b border-jb-border-faint">
   <div class="text-base font-medium">{{ 'settings.aiKey.title' | translate }}</div>
-  <div class="text-xs text-jb-text-dim mt-[1px] leading-[1.55]">{{ 'settings.aiKey.desc' | translate }}</div>
+  <div class="text-xs text-jb-text-dim mt-px leading-[1.55]">{{ 'settings.aiKey.desc' | translate }}</div>
 
   @if (loading()) {
     <div class="text-sm text-jb-text-dim mt-3">{{ 'settings.aiKey.loading' | translate }}</div>
@@ -56,7 +56,7 @@
 <div class="py-3.5 border-b border-jb-border-faint flex items-center gap-3">
   <div class="flex-1">
     <div class="text-base font-medium">{{ 'settings.aiKey.storedTitle' | translate }}</div>
-    <div class="text-xs text-jb-text-dim mt-[1px] leading-[1.55]">{{ 'settings.aiKey.storedDesc' | translate }}</div>
+    <div class="text-xs text-jb-text-dim mt-px leading-[1.55]">{{ 'settings.aiKey.storedDesc' | translate }}</div>
     @if (error()) {
       <div class="text-sm text-jb-danger mt-1">{{ error() | translate }}</div>
     }

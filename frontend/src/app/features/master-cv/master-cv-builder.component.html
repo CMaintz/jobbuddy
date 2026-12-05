@@ -42,10 +42,10 @@
       <div class="p-12 text-center text-jb-text-dim">{{ 'masterCv.loadingProfile' | translate }}</div>
     } @else {
       <!-- Mobile section tabs -->
-      <div class="flex md:hidden items-center gap-1.5 px-3 py-2 border-b border-jb-border overflow-x-auto flex-shrink-0">
+      <div class="flex md:hidden items-center gap-1.5 px-3 py-2 border-b border-jb-border overflow-x-auto shrink-0">
         @for (sec of sections(); track sec.key) {
           <button (click)="activeSec.set(sec.key)"
-            class="px-2.5 py-1 rounded-full cursor-pointer whitespace-nowrap text-xs font-medium flex-shrink-0"
+            class="px-2.5 py-1 rounded-full cursor-pointer whitespace-nowrap text-xs font-medium shrink-0"
             [style.background]="activeSec() === sec.key ? 'var(--jb-surface-3)' : 'transparent'"
             [style.border]="'1px solid ' + (activeSec() === sec.key ? 'var(--jb-border-strong)' : 'var(--jb-border)')"
             [style.color]="activeSec() === sec.key ? 'var(--jb-text)' : 'var(--jb-text-mid)'">
@@ -56,7 +56,7 @@
 
       <div class="flex-1 grid min-h-0 overflow-hidden grid-cols-1 md:grid-cols-[186px_1fr] lg:grid-cols-[186px_1fr_1fr]">
         <!-- Section tree -->
-        <aside class="hidden md:flex border-r border-jb-border p-[14px_8px] flex-col gap-[1px]">
+        <aside class="hidden md:flex border-r border-jb-border p-[14px_8px] flex-col gap-px">
           <div class="text-2xs text-jb-text-dim tracking-[0.08em] uppercase p-[4px_10px_8px]">{{ 'masterCv.sections' | translate }}</div>
           @for (sec of sections(); track sec.key) {
             <button (click)="activeSec.set(sec.key)"

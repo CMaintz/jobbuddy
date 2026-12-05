@@ -6,8 +6,8 @@ import { defineConfig } from 'vitest/config';
 // behind by one spec would leak into whichever spec runs next.
 export default defineConfig({
   test: {
-    // A real browser, not jsdom: some specs check the global stylesheet (pill tones Tailwind must
-    // keep) and layout (Buddy must not move), which jsdom renders as no styles and all-zero boxes.
+    // A real browser, not jsdom: some specs check the global stylesheet (pill tones must keep
+    // their rules) and layout (Buddy must not move), which jsdom renders as no styles and all-zero boxes.
     // The installed Chrome channel needs no Playwright browser download, locally or on the CI runner.
     browser: {
       enabled: true,

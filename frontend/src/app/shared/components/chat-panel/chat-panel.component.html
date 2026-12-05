@@ -1,7 +1,7 @@
 @if (store.available()) {
   <!-- Hidden rather than removed while the panel is open, so he keeps his mood and reacts once. -->
   <button type="button" (click)="toggle()" data-chat-launcher [hidden]="open()"
-          class="fixed bottom-4 right-4 z-40 p-1 rounded-xl bg-transparent border-none cursor-pointer drop-shadow-[0_6px_4px_rgba(0,0,0,0.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-jb-accent"
+          class="fixed bottom-4 right-4 z-40 p-1 rounded-xl bg-transparent border-none cursor-pointer drop-shadow-[0_6px_4px_rgba(0,0,0,0.3)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-jb-accent"
           [attr.aria-label]="'chat.open' | translate" [title]="'chat.launcher' | translate">
     <jb-buddy [mood]="launcherMood()" [scale]="2" [alt]="null" />
   </button>
@@ -81,7 +81,7 @@
             </div>
           }
           @for (message of store.messages(); track $index) {
-            <div class="max-w-[88%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap break-words"
+            <div class="max-w-[88%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap wrap-break-word"
                  [class.self-end]="message.role === 'USER'"
                  [class.bg-jb-accent-soft]="message.role === 'USER'"
                  [class.self-start]="message.role === 'ASSISTANT'"

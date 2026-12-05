@@ -14,7 +14,7 @@ const OUTPUT = 400;
   imports: [FormsModule, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="fixed inset-0 z-[300] flex items-center justify-center" style="background:rgba(0,0,0,0.6);" (click)="cancelled.emit()">
+    <div class="fixed inset-0 z-300 flex items-center justify-center" style="background:rgba(0,0,0,0.6);" (click)="cancelled.emit()">
       <div class="bg-jb-surface border border-jb-border-strong rounded-[10px] p-4 flex flex-col gap-3"
            style="box-shadow:0 28px 80px rgba(0,0,0,0.5);" (click)="$event.stopPropagation()">
         <div class="text-md font-medium">{{ 'resumeBuilder.crop.title' | translate }}</div>

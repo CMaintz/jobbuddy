@@ -12,7 +12,7 @@ import { JbIconComponent } from '../jb-icon/jb-icon.component';
       @if (b.overBudget) {
         <div role="status"
           class="flex items-start gap-2 px-3 py-2 text-sm rounded-md border border-jb-accent-border bg-jb-accent-soft text-jb-text">
-          <jb-icon name="doc" [size]="14" class="text-jb-accent mt-0.5 flex-shrink-0" />
+          <jb-icon name="doc" [size]="14" class="text-jb-accent mt-0.5 shrink-0" />
           <span>
             <span class="block font-medium">{{ 'pageBudget.' + b.kind + '.over' | translate:{ pages: b.pageCount } }}</span>
             <span class="block text-jb-text-dim">{{ 'pageBudget.' + b.kind + '.shorten' | translate }}</span>
