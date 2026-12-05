@@ -11,10 +11,13 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.autoapplicant.domain.common.AccountExistsException;
+import com.autoapplicant.domain.user.LinkedInAuthorization;
+import com.autoapplicant.domain.user.LinkedInIdentity;
 import com.autoapplicant.domain.user.ProfilePrivateInfo;
 import com.autoapplicant.domain.user.User;
 import com.autoapplicant.domain.user.UserRole;
-import com.autoapplicant.port.in.auth.LinkedInIdentity;
+import com.autoapplicant.port.in.auth.LinkedInSignIn;
+import com.autoapplicant.port.out.auth.LinkedInOAuthPort;
 import com.autoapplicant.port.out.security.IdentityProviderPort;
 import com.autoapplicant.port.out.user.ProfilePrivateInfoRepositoryPort;
 import com.autoapplicant.port.out.user.ProfileRepositoryPort;
@@ -37,13 +40,15 @@ class LinkedInAuthServiceTest {
   @Mock ProfileRepositoryPort profileRepo;
   @Mock ProfilePrivateInfoRepositoryPort privateInfoRepo;
   @Mock IdentityProviderPort identityProvider;
+  @Mock LinkedInOAuthPort linkedIn;
 
   LinkedInAuthService service;
   UUID userId = UUID.randomUUID();
 
   @BeforeEach
   void setUp() {
-    service = new LinkedInAuthService(userRepo, profileRepo, privateInfoRepo, identityProvider);
+    service = new LinkedInAuthService(
+            userRepo, profileRepo, privateInfoRepo, identityProvider, linkedIn);
   }
 
   @Test
@@ -164,6 +169,32 @@ class LinkedInAuthServiceTest {
     verify(userRepo, never()).findByEmail(any());
     verify(userRepo, never()).save(any());
     verifyNoInteractions(profileRepo, privateInfoRepo, identityProvider);
+  }
+
+  @Test
+  void signs_a_legacy_member_without_a_firebase_account_in_under_their_linkedin_uid() {
+    LinkedInAuthorization authorization = new LinkedInAuthorization("code", "https://cb");
+    when(linkedIn.fetchIdentity(authorization))
+        .thenReturn(new LinkedInIdentity("sub10", "other@example.com", false, "L"));
+    User legacy = user("legacy@example.com", "sub10", null);
+    when(userRepo.findByLinkedinId("sub10")).thenReturn(Optional.of(legacy));
+
+    LinkedInSignIn signIn = service.signIn(authorization);
+
+    assertThat(signIn.user()).isSameAs(legacy);
+    assertThat(signIn.firebaseUid()).isEqualTo("linkedin:sub10");
+  }
+
+  @Test
+  void signs_a_member_linked_from_settings_into_their_own_firebase_account() {
+    LinkedInAuthorization authorization = new LinkedInAuthorization("code", "https://cb");
+    when(linkedIn.fetchIdentity(authorization))
+        .thenReturn(new LinkedInIdentity("sub11", "work@example.com", true, "G"));
+    User googleUser = user("home@example.com", "sub11", "google-uid");
+    when(userRepo.findByLinkedinId("sub11")).thenReturn(Optional.of(googleUser));
+
+    assertThat(service.signIn(authorization).firebaseUid()).isEqualTo("google-uid");
+    verifyNoInteractions(identityProvider);
   }
 
   private LinkedInIdentity verified(String sub, String email, String fullName) {

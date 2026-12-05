@@ -24,6 +24,19 @@ import {
 /** Error code `login()` fails with when the account still has an unverified email. */
 export const EMAIL_NOT_VERIFIED = 'auth/email-not-verified';
 
+const LINKEDIN_CALLBACK_PATH = '/auth/linkedin/callback';
+
+function linkedInAuthorizeUrl(redirectUri: string, state: string): string {
+  const params = new URLSearchParams({
+    response_type: 'code',
+    client_id: environment.linkedInClientId,
+    redirect_uri: redirectUri,
+    scope: 'openid profile email',
+    state
+  });
+  return `https://www.linkedin.com/oauth/v2/authorization?${params}`;
+}
+
 export interface MeResponse {
   userId: string;
   email: string;
@@ -36,6 +49,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private readonly USER_KEY = 'aa_user';
   private readonly linkedInState = new OAuthState('linkedin_state');
+  private readonly linkedInLinkState = new OAuthState('linkedin_link_state');
   private readonly desktop = inject(DESKTOP_BACKEND_ORIGIN) !== null;
   private currentUserLoad: Promise<MeResponse> | null = null;
 
@@ -97,23 +111,33 @@ export class AuthService {
       );
   }
 
+  /** Sign-in and linking share one callback, the only redirect URI registered with LinkedIn. */
+  linkedInRedirectUri(): string {
+    return window.location.origin + LINKEDIN_CALLBACK_PATH;
+  }
+
   buildLinkedInAuthUrl(redirectUri: string): string {
-    const clientId = environment.linkedInClientId;
-    const scope = 'openid profile email';
-    const state = this.linkedInState.issue();
-    const params = new URLSearchParams({
-      response_type: 'code',
-      client_id: clientId,
-      redirect_uri: redirectUri,
-      scope,
-      state
-    });
-    return `https://www.linkedin.com/oauth/v2/authorization?${params}`;
+    return linkedInAuthorizeUrl(redirectUri, this.linkedInState.issue());
+  }
+
+  /**
+   * The authorize URL for linking LinkedIn to the signed-in account. The state comes from the
+   * backend, which binds it to this user; it is also kept in this tab so the callback can tell a
+   * link from a sign-in.
+   */
+  buildLinkedInLinkUrl(redirectUri: string, backendState: string): string {
+    this.linkedInLinkState.remember(backendState);
+    return linkedInAuthorizeUrl(redirectUri, backendState);
   }
 
   /** Checks the `state` LinkedIn echoed back against the one this tab issued (CSRF). One use only. */
   consumeLinkedInState(returned: string | null): boolean {
     return this.linkedInState.consume(returned);
+  }
+
+  /** True when the callback finishes a link this tab started, rather than a sign-in. One use only. */
+  consumeLinkedInLinkState(returned: string | null): boolean {
+    return this.linkedInLinkState.consume(returned);
   }
 
   logout(): Promise<void> {

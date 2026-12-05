@@ -1857,6 +1857,24 @@
       "structureDesc": "How documents should be built — paragraph order, length, sign-off.",
       "structurePlaceholder": "e.g. hook → why this company → proof → short close; max one page; sign off with 'Best regards'"
     },
+    "linkedIn": {
+      "title": "LinkedIn",
+      "desc": "Link your LinkedIn account to sign in with LinkedIn as well.",
+      "linkedDesc": "You can sign in with LinkedIn.",
+      "linked": "linked",
+      "link": "Link LinkedIn",
+      "unlink": "Unlink",
+      "linking": "Linking your LinkedIn account...",
+      "backToSettings": "Back to settings",
+      "error": {
+        "linkedElsewhere": "This LinkedIn account is already linked to another JobBuddy account.",
+        "anotherLinked": "A different LinkedIn account is already linked. Unlink it first, then link this one.",
+        "expired": "This link request is invalid or has expired. Start linking LinkedIn again from settings.",
+        "failed": "Linking LinkedIn failed. Please try again.",
+        "onlySignInMethod": "LinkedIn is the only way you sign in, so it cannot be unlinked. Set a password first with \"Forgot password?\" on the sign-in page.",
+        "unlinkFailed": "Unlinking LinkedIn failed. Please try again."
+      }
+    },
     "account": {
       "intro": "Your login and identity.",
       "verified": "verified",
@@ -2111,7 +2129,7 @@
       "linkedInFailed": "Sign in with LinkedIn failed. Please try again.",
       "linkedInState": "This sign-in link is invalid or has expired. Please start the LinkedIn sign-in again.",
       "linkedInEmailUnverified": "LinkedIn has not verified the email on your LinkedIn account. Confirm your primary email in LinkedIn's settings, then sign in again.",
-      "linkedInAccountExists": "An account with this email already exists. Sign in with your existing method."
+      "linkedInAccountExists": "An account with this email already exists. Sign in the way you usually do, then link LinkedIn under Settings > Account to use it next time."
     },
     "verifyEmail": {
       "title": "Verify your email",

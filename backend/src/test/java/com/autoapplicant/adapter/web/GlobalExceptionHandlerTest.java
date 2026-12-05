@@ -10,6 +10,8 @@ import com.autoapplicant.adapter.security.SecurityContextHelper;
 import com.autoapplicant.adapter.web.controller.SpokenLanguageController;
 import com.autoapplicant.domain.common.AccountExistsException;
 import com.autoapplicant.domain.common.NotFoundException;
+import com.autoapplicant.domain.user.LinkedInLinkRefusal;
+import com.autoapplicant.domain.user.LinkedInLinkRefusedException;
 import com.autoapplicant.port.in.auth.ProvisionFirebaseUserUseCase;
 import com.autoapplicant.port.in.auth.ResolveLinkedInUserUseCase;
 import com.autoapplicant.port.in.user.ManageSpokenLanguagesUseCase;
@@ -100,6 +102,16 @@ class GlobalExceptionHandlerTest {
         mvc.perform(get(BASE))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ACCOUNT_EXISTS"));
+    }
+
+    @Test
+    void a_refused_linkedin_link_is_409_with_a_code_naming_the_reason() throws Exception {
+        when(service.getLanguages(eq(userId))).thenThrow(
+                new LinkedInLinkRefusedException(LinkedInLinkRefusal.LINKED_ELSEWHERE));
+
+        mvc.perform(get(BASE))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LINKEDIN_LINKED_ELSEWHERE"));
     }
 
     @Test
