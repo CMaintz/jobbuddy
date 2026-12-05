@@ -1,6 +1,7 @@
 package com.autoapplicant.usecase.document;
 
 import com.autoapplicant.domain.document.structured.CareerProfileForAi;
+import com.autoapplicant.domain.document.structured.IdentityScrubber;
 import com.autoapplicant.domain.document.structured.StructuredDocumentItem;
 import com.autoapplicant.domain.document.structured.StructuredDocumentSection;
 import com.autoapplicant.domain.skill.ProfileSkill;
@@ -37,6 +38,7 @@ public class CareerProfileContextService {
     private final CareerTargetRepositoryPort careerTargetRepo;
     private final InterviewStoryRepositoryPort storyRepo;
     private final CustomSectionRepositoryPort customSectionRepo;
+    private final DocumentOwnerLoader owners;
     private final ObjectMapper objectMapper;
 
     public CareerProfileContextService(ProfileRepositoryPort profileRepo,
@@ -51,6 +53,7 @@ public class CareerProfileContextService {
                                        CareerTargetRepositoryPort careerTargetRepo,
                                        InterviewStoryRepositoryPort storyRepo,
                                        CustomSectionRepositoryPort customSectionRepo,
+                                       DocumentOwnerLoader owners,
                                        ObjectMapper objectMapper) {
         this.profileRepo = profileRepo;
         this.workExpRepo = workExpRepo;
@@ -64,6 +67,7 @@ public class CareerProfileContextService {
         this.careerTargetRepo = careerTargetRepo;
         this.storyRepo = storyRepo;
         this.customSectionRepo = customSectionRepo;
+        this.owners = owners;
         this.objectMapper = objectMapper;
     }
 
@@ -225,9 +229,22 @@ public class CareerProfileContextService {
         };
     }
 
+    /**
+     * The profile as the AI provider may see it: links removed, and the user's own URLs, handles,
+     * phone number and any email address scrubbed from the free text they wrote.
+     */
+    public CareerProfileForAi buildForAi(UUID userId) {
+        return build(userId).forAi(scrubberFor(userId));
+    }
+
+    /** Removes this user's own contact details from text they wrote, for any prompt carrying it. */
+    public IdentityScrubber scrubberFor(UUID userId) {
+        return owners.load(userId).identityScrubber();
+    }
+
     public String buildJson(UUID userId) {
         try {
-            return objectMapper.writeValueAsString(build(userId).withoutLinks());
+            return objectMapper.writeValueAsString(buildForAi(userId));
         } catch (JacksonException e) {
             throw new IllegalStateException("Could not serialize contact-free career profile", e);
         }

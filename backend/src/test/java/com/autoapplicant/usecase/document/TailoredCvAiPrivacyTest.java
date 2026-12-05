@@ -37,11 +37,6 @@ import com.autoapplicant.port.out.application.ApplicationRepositoryPort;
 import com.autoapplicant.port.out.document.PromptTemplateRepositoryPort;
 import com.autoapplicant.port.out.document.WritingProfileRepositoryPort;
 import com.autoapplicant.port.out.job.JobRepositoryPort;
-import com.autoapplicant.port.out.user.ProfilePrivateInfoRepositoryPort;
-import com.autoapplicant.port.out.user.ProfileRepositoryPort;
-import com.autoapplicant.port.out.user.ProfileSocialRepositoryPort;
-import com.autoapplicant.port.out.user.UserRepositoryPort;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -110,8 +105,7 @@ class TailoredCvAiPrivacyTest {
         PromptCompositionBuilder promptBuilder = new PromptCompositionBuilder();
         TailoredCvReviewer reviewer = new TailoredCvReviewer(ai, mapper, promptBuilder);
         ReflectionTestUtils.setField(reviewer, "autoReviewEnabled", true);
-        DocumentOwnerLoader owners =
-                new DocumentOwnerLoader(users(), profiles(), privateInfo(), socials());
+        DocumentOwnerLoader owners = IdentityLadenProfile.ownerLoader();
         CvDocumentAssembler cvAssembler = new CvDocumentAssembler(mock(AtsReportBuilder.class),
                 mock(KeywordCoverageCalculator.class));
         return new StructuredDocumentService(owners,
@@ -127,30 +121,5 @@ class TailoredCvAiPrivacyTest {
         CvSectionTemplates templates = mock(CvSectionTemplates.class);
         when(templates.defaultsFor(USER_ID)).thenReturn(CvSectionPrompts.EMPTY);
         return templates;
-    }
-
-    private static UserRepositoryPort users() {
-        UserRepositoryPort repo = mock(UserRepositoryPort.class);
-        when(repo.findById(USER_ID)).thenReturn(Optional.of(IdentityLadenProfile.user()));
-        return repo;
-    }
-
-    private static ProfileRepositoryPort profiles() {
-        ProfileRepositoryPort repo = mock(ProfileRepositoryPort.class);
-        when(repo.findByUserId(USER_ID)).thenReturn(Optional.of(IdentityLadenProfile.profile()));
-        return repo;
-    }
-
-    private static ProfilePrivateInfoRepositoryPort privateInfo() {
-        ProfilePrivateInfoRepositoryPort repo = mock(ProfilePrivateInfoRepositoryPort.class);
-        when(repo.findByUserId(USER_ID))
-                .thenReturn(Optional.of(IdentityLadenProfile.privateInfo()));
-        return repo;
-    }
-
-    private static ProfileSocialRepositoryPort socials() {
-        ProfileSocialRepositoryPort repo = mock(ProfileSocialRepositoryPort.class);
-        when(repo.findByUserId(USER_ID)).thenReturn(IdentityLadenProfile.socials());
-        return repo;
     }
 }

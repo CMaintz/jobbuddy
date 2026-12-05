@@ -17,17 +17,21 @@ public record StructuredDocumentItem(
         String category
 ) {
     /**
-     * This item with its links removed. Links are structured URLs (a project's
-     * github.com/handle/repo, a credential page) that identify the user, so they never travel
-     * to the AI provider; the assembler re-attaches them from source after the call.
+     * This item as the AI provider may see it: links removed, and contact details scrubbed from
+     * its prose. Links are structured URLs (a project's github.com/handle/repo, a credential page)
+     * that identify the user; the assembler re-attaches them from source after the call. The id,
+     * date range, technologies, skills and category are left alone, because the assembler matches
+     * the model's answer against them exactly.
      */
-    public StructuredDocumentItem withoutLinks() {
-        return new StructuredDocumentItem(sourceId, title, subtitle, location, dateRange, description,
-                bullets, technologies, List.of(), skills, category);
+    public StructuredDocumentItem forAi(IdentityScrubber scrubber) {
+        return new StructuredDocumentItem(sourceId, scrubber.scrub(title), scrubber.scrub(subtitle),
+                scrubber.scrub(location), dateRange, scrubber.scrub(description),
+                scrubber.scrub(bullets), technologies, List.of(), skills, category);
     }
 
-    /** Every item of {@code items} without links; a null list stays null. */
-    public static List<StructuredDocumentItem> withoutLinks(List<StructuredDocumentItem> items) {
-        return items == null ? null : items.stream().map(StructuredDocumentItem::withoutLinks).toList();
+    /** Every item of {@code items} as the AI may see it; a null list stays null. */
+    public static List<StructuredDocumentItem> forAi(List<StructuredDocumentItem> items,
+                                                            IdentityScrubber scrubber) {
+        return items == null ? null : items.stream().map(item -> item.forAi(scrubber)).toList();
     }
 }

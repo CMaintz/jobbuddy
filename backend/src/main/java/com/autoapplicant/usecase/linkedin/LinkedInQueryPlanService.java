@@ -1,6 +1,7 @@
 package com.autoapplicant.usecase.linkedin;
 
 import com.autoapplicant.domain.document.PromptComposition;
+import com.autoapplicant.domain.document.structured.IdentityScrubber;
 import com.autoapplicant.domain.linkedin.LinkedInQueryPlan;
 import com.autoapplicant.domain.skill.ProfileSkill;
 import com.autoapplicant.domain.user.Profile;
@@ -10,6 +11,7 @@ import com.autoapplicant.port.out.linkedin.LinkedInQueryPlanRepositoryPort;
 import com.autoapplicant.port.out.skills.ProfileSkillRepositoryPort;
 import com.autoapplicant.port.out.user.ProfileRepositoryPort;
 import com.autoapplicant.usecase.document.AiResponseParser;
+import com.autoapplicant.usecase.document.CareerProfileContextService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -33,7 +35,8 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>Privacy: the prompt is built only from non-identity profile fields (headline,
  * summary, skills, technologies, languages). It never sees name/email/phone/URLs,
- * honouring the same invariant as {@code CareerProfileForAi}.
+ * honouring the same invariant as {@code CareerProfileForAi}; contact details pasted into the
+ * headline or summary are scrubbed out.
  */
 @Service
 public class LinkedInQueryPlanService implements GenerateLinkedInQueryPlanUseCase {
@@ -44,6 +47,7 @@ public class LinkedInQueryPlanService implements GenerateLinkedInQueryPlanUseCas
     private final ProfileRepositoryPort profileRepo;
     private final ProfileSkillRepositoryPort profileSkillRepo;
     private final LinkedInQueryPlanRepositoryPort planRepo;
+    private final CareerProfileContextService profileContext;
     private final ObjectMapper objectMapper;
 
     /** Regenerate a plan once it is older than this many days. */
@@ -62,11 +66,13 @@ public class LinkedInQueryPlanService implements GenerateLinkedInQueryPlanUseCas
                                     ProfileRepositoryPort profileRepo,
                                     ProfileSkillRepositoryPort profileSkillRepo,
                                     LinkedInQueryPlanRepositoryPort planRepo,
+                                    CareerProfileContextService profileContext,
                                     ObjectMapper objectMapper) {
         this.aiProvider = aiProvider;
         this.profileRepo = profileRepo;
         this.profileSkillRepo = profileSkillRepo;
         this.planRepo = planRepo;
+        this.profileContext = profileContext;
         this.objectMapper = objectMapper;
     }
 
@@ -109,7 +115,7 @@ public class LinkedInQueryPlanService implements GenerateLinkedInQueryPlanUseCas
                 .filter(java.util.Objects::nonNull)
                 .toList();
         String breadth = defaultBreadth;
-        PromptComposition composition = new PromptComposition(
+        PromptComposition composition = PromptComposition.of(
                 "You are a job-search strategist. Given a candidate profile, output a set of LinkedIn "
                 + "job-search keyword queries that cover the full breadth of roles the candidate could "
                 + "realistically pursue.\n"
@@ -119,7 +125,6 @@ public class LinkedInQueryPlanService implements GenerateLinkedInQueryPlanUseCas
                 + "(\"udvikler\" and \"developer\", \"projektleder\" and \"project manager\") — but do not "
                 + "invent a Danish title nobody advertises, which returns nothing and wastes a query.\n"
                 + "Respond with ONLY valid JSON.",
-                buildPrompt(profile, skillNames, breadth), "", "", "", "",
                 buildPrompt(profile, skillNames, breadth));
 
         List<String> keywords;
@@ -185,8 +190,12 @@ public class LinkedInQueryPlanService implements GenerateLinkedInQueryPlanUseCas
                 ## Candidate profile (contact-free)
                 """.formatted(maxKeywords, breadthGuidance));
 
-        if (notBlank(p.headline())) sb.append("Headline: ").append(p.headline()).append('\n');
-        if (notBlank(p.summary())) sb.append("Summary: ").append(p.summary()).append('\n');
+        // Users paste profile links and addresses into these; keywords never need them.
+        IdentityScrubber scrubber = profileContext.scrubberFor(p.userId());
+        String headline = scrubber.scrub(p.headline());
+        String summary = scrubber.scrub(p.summary());
+        if (notBlank(headline)) sb.append("Headline: ").append(headline).append('\n');
+        if (notBlank(summary)) sb.append("Summary: ").append(summary).append('\n');
         if (p.yearsExperience() != null) sb.append("Years of experience: ").append(p.yearsExperience()).append('\n');
         appendList(sb, "Skills", skillNames);
         appendList(sb, "Languages", p.languages());
