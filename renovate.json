@@ -1,4 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>CMaintz/foundry//presets/renovate"]
+  "extends": ["local>CMaintz/foundry//presets/renovate"],
+  "packageRules": [
+    {
+      "description": "mise.toml pins node and java to a major on purpose (\"22\" resolves to the latest 22.x). Renovate reads that as 22.0.0 and proposes a minor like 22.1.0, which is a downgrade that breaks Angular and @electron/fuses engine ranges. Majors still come through the mise toolchain group. minimumReleaseAge only for the semgrep rule.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["node", "java"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "minimumReleaseAge": "7 days",
+      "enabled": false
+    }
+  ]
 }
