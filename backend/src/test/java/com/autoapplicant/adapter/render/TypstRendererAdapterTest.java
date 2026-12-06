@@ -7,14 +7,11 @@ import com.autoapplicant.domain.document.structured.DocumentTheme;
 import com.autoapplicant.port.out.document.DocumentRenderException;
 import com.autoapplicant.port.out.document.DocumentRendererPort.RenderedPdf;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Base64;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** The built-in template, rendered by the real Typst CLI, produces a text PDF of the whole document. */
 class TypstRendererAdapterTest {
@@ -82,14 +79,14 @@ class TypstRendererAdapterTest {
 
     /** Bug caught: a failed render leaves the user's data behind in a temp directory. */
     @Test
-    void workspaceIsDeletedWhenTheRenderFails() throws IOException {
-        Set<Path> before = workspaces();
+    void workspaceIsDeletedWhenTheRenderFails(@TempDir Path workspaces) {
         TypstRendererAdapter timesOut = new TypstRendererAdapter(TypstFixtures.assets(),
-                TypstFixtures.compiler(Duration.ofMillis(1)), new TypstImageStager(new UploadsFiles(Path.of("build"))));
+                TypstFixtures.compiler(Duration.ofMillis(1)), new TypstImageStager(new UploadsFiles(Path.of("build"))),
+                workspaces);
 
         assertThatThrownBy(() -> timesOut.renderPdf(TypstFixtures.cv(TypstFixtures.NAME, null)))
                 .isInstanceOf(DocumentRenderException.class);
-        assertThat(workspaces()).isSubsetOf(before);
+        assertThat(workspaces).isEmptyDirectory();
     }
 
     /**
@@ -118,12 +115,5 @@ class TypstRendererAdapterTest {
         RenderedPdf pdf = TypstFixtures.adapter().renderPdf(TypstFixtures.letter(hostile));
 
         assertThat(TypstFixtures.text(pdf.bytes())).contains("#read(\"main.typ\")", "*bold*", "$x$", "#panic()");
-    }
-
-    private static Set<Path> workspaces() throws IOException {
-        try (Stream<Path> entries = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
-            return entries.filter(p -> p.getFileName().toString().startsWith("typst-render-"))
-                    .collect(Collectors.toSet());
-        }
     }
 }
