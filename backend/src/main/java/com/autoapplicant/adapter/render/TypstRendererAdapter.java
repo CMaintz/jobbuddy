@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
@@ -36,12 +37,21 @@ public class TypstRendererAdapter implements DocumentRendererPort {
     private final TypstAssets assets;
     private final TypstCompiler compiler;
     private final TypstImageStager images;
+    private final Path workspaceParent;
     private final ObjectMapper json = new ObjectMapper();
 
+    @Autowired
     TypstRendererAdapter(TypstAssets assets, TypstCompiler compiler, TypstImageStager images) {
+        this(assets, compiler, images, Path.of(System.getProperty("java.io.tmpdir")));
+    }
+
+    /** Creates each render's workspace under {@code workspaceParent}, which must exist. */
+    TypstRendererAdapter(TypstAssets assets, TypstCompiler compiler, TypstImageStager images,
+                         Path workspaceParent) {
         this.assets = assets;
         this.compiler = compiler;
         this.images = images;
+        this.workspaceParent = workspaceParent;
     }
 
     @Override
@@ -123,7 +133,7 @@ public class TypstRendererAdapter implements DocumentRendererPort {
 
     /** A workspace with the template, the data and its image (when shown) in place. */
     private TypstWorkspace prepare(Source source) throws IOException {
-        TypstWorkspace workspace = TypstWorkspace.create();
+        TypstWorkspace workspace = TypstWorkspace.create(workspaceParent);
         try {
             Files.writeString(workspace.mainFile(), source.template(), StandardCharsets.UTF_8);
             String photo = source.photoReference() == null
