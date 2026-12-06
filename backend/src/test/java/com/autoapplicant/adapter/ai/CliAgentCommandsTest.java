@@ -34,8 +34,10 @@ class CliAgentCommandsTest {
                 .isEqualTo(CliAgentCommands.resolve("claude-cli", null, null));
     }
 
+    // --ignore-user-config still loads $CODEX_HOME/hooks.json; features.hooks=false keeps the user's
+    // hooks off without relying on their trust records staying in the ignored config.toml.
     @Test
-    void codexDefaultRunsOutsideGitUnderReadOnlySandboxWithPromptOnStdin() {
+    void codexDefaultRunsOutsideGitUnderReadOnlySandboxWithoutHooksAndPromptOnStdin() {
         // The model setting names a Claude model; passing it to Codex would fail every call.
         assertThat(CliAgentProcessFactory.parseCommand(CliAgentCommands.resolve("codex", " ", "sonnet")))
                 .containsExactly(
@@ -46,6 +48,8 @@ class CliAgentCommandsTest {
                         "--skip-git-repo-check",
                         "--ignore-user-config",
                         "--ephemeral",
+                        "-c",
+                        "features.hooks=false",
                         "-");
     }
 
