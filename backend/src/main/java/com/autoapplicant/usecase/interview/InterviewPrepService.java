@@ -139,8 +139,7 @@ public class InterviewPrepService implements ManageInterviewQuestionsUseCase,
                 "Generate %d interview questions for the following job. Focus on the specific skills, technologies, and responsibilities mentioned.\n\nJob description:\n%s",
                 count, jobDescription);
 
-        PromptComposition composition = new PromptComposition(
-                questionSystemPrompt(null), userPrompt, "", "", "", "", userPrompt);
+        PromptComposition composition = PromptComposition.of(questionSystemPrompt(null), userPrompt);
 
         String json = aiProvider.generateJson(composition, AiOperations.INTERVIEW_QUESTIONS);
         List<InterviewQuestion> generated = parseQuestions(json, jobId, userId);
@@ -217,8 +216,7 @@ public class InterviewPrepService implements ManageInterviewQuestionsUseCase,
                 sentDocuments.isBlank() ? "" : "\n## Documents the candidate submitted\n" + sentDocuments,
                 buildStoryBank(userId));
 
-        PromptComposition composition = new PromptComposition(
-                systemPrompt, userPrompt, "", "", "", "", userPrompt);
+        PromptComposition composition = PromptComposition.of(systemPrompt, userPrompt);
         JsonNode root;
         try {
             String cleaned = AiResponseParser.stripCodeFence(aiProvider.generateJson(composition, AiOperations.INTERVIEW_PREP_PACK).trim());
@@ -301,8 +299,7 @@ public class InterviewPrepService implements ManageInterviewQuestionsUseCase,
                 convo.isEmpty() ? "(not started)" : convo.toString().strip(),
                 buildQuestionPlan(jobId, userId), instruction);
 
-        PromptComposition composition = new PromptComposition(
-                systemPrompt, userPrompt, "", "", "", "", userPrompt);
+        PromptComposition composition = PromptComposition.of(systemPrompt, userPrompt);
         return aiProvider.generate(composition, AiOperations.MOCK_INTERVIEW).strip();
     }
 

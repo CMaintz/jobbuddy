@@ -111,7 +111,7 @@ public class CompanyGroundingService {
                 + "or facts). Use ONLY information present in the provided text — never speculate or invent. "
                 + "No preamble, no headings, just the bullets.";
         String user = "Company: " + companyName + "\n\nWebsite text:\n" + pageText;
-        PromptComposition composition = new PromptComposition(system, user, "", "", "", "", user);
+        PromptComposition composition = PromptComposition.of(system, user);
         String out = ai.generate(composition, AiOperations.COMPANY_GROUNDING);
         return out != null ? out.trim() : null;
     }

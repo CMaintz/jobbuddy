@@ -67,7 +67,7 @@ public class ResumeStyleService implements ProposeResumeStyleUseCase {
 
     private static PromptComposition composition(String request, ResumeStyle current) {
         String user = "## Current settings\n" + json(current) + "\n\n## Request\n" + request;
-        return new PromptComposition(SYSTEM_PROMPT, user, "", "", "", "", user);
+        return PromptComposition.of(SYSTEM_PROMPT, user);
     }
 
     private static ResumeStyle parse(String reply) {

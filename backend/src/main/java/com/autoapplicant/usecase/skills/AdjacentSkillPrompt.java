@@ -44,6 +44,6 @@ final class AdjacentSkillPrompt {
 
     static PromptComposition forSkills(List<String> heldSkills) {
         String user = "Listed skills:\n- " + String.join("\n- ", heldSkills);
-        return new PromptComposition(SYSTEM_PROMPT, user, null, null, null, null, user);
+        return PromptComposition.of(SYSTEM_PROMPT, user);
     }
 }

@@ -99,8 +99,7 @@ public class WritingProfileService implements ManageWritingProfileUseCase, Analy
                 Give 3-6 phrasingPatterns, 3-6 dos, 3-6 donts, and 2-4 exampleExcerpts (each under 300 characters).
                 Every rule must be short enough to follow while writing — one clause, no explanations.""" + sampleBlock;
 
-        PromptComposition composition = new PromptComposition(
-                ANALYSIS_SYSTEM_PROMPT, userPrompt, "", "", "", "", userPrompt);
+        PromptComposition composition = PromptComposition.of(ANALYSIS_SYSTEM_PROMPT, userPrompt);
 
         JsonNode root;
         try {

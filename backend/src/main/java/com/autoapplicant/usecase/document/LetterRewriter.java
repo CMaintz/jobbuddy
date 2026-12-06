@@ -67,7 +67,7 @@ public class LetterRewriter {
                         SHAPE)
                 .filter(block -> block != null && !block.isBlank())
                 .collect(Collectors.joining("\n\n"));
-        return parse(provider.generateJson(new PromptComposition(system, user, "", "", "", "", user),
+        return parse(provider.generateJson(PromptComposition.of(system, user),
                 AiOperations.LETTER_REWRITE));
     }
 
