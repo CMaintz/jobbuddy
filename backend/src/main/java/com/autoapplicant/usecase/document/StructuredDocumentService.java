@@ -128,9 +128,10 @@ public class StructuredDocumentService implements GetCvRenderModelUseCase, Gener
         // so drafting and the review pass apply the same guidance.
         CvSectionPrompts sectionPrompts = sectionTemplates.defaultsFor(userId);
         CvTailoringGuidance guidance = new CvTailoringGuidance(writingProfile, sectionPrompts);
+        // The raw source stays here for the assembler; the model gets the scrubbed projection.
         TailoredCvContent tailored = tailoredCvGenerator.generate(
-                source, posting, customInstructions, targetLanguage, promptTemplate,
-                guidance, applicationRepo.findRecentOutcomeLessons(userId, 5), lengthPreference);
+                source.forAi(owner.identityScrubber()), posting, customInstructions, targetLanguage,
+                promptTemplate, guidance, applicationRepo.findRecentOutcomeLessons(userId, 5), lengthPreference);
         // Drafter→reviewer pass on the structured CV (config-gated); non-fatal on failure.
         tailored = tailoredCvReviewer.review(tailored, posting, guidance, targetLanguage);
         // Same deterministic backstops as cover letters: fact gate + retracted claims on the CV text.

@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.autoapplicant.domain.document.PromptComposition;
+import com.autoapplicant.domain.document.structured.IdentityScrubber;
 import com.autoapplicant.domain.skill.EvidenceDraft;
 import com.autoapplicant.domain.skill.EvidenceGap;
 import com.autoapplicant.port.out.ai.ChatProviderPort;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 import tools.jackson.databind.ObjectMapper;
@@ -36,6 +38,7 @@ class EvidenceElicitationServiceTest {
     void setUp() {
         ReflectionTestUtils.setField(service, "enabled", true);
         when(careerProfileContext.buildJson(any())).thenReturn("{}");
+        when(careerProfileContext.scrubberFor(USER)).thenReturn(IdentityScrubber.GENERIC);
     }
 
     private void aiReturns(String json) {
@@ -126,6 +129,19 @@ class EvidenceElicitationServiceTest {
     void malformedJsonNeverLosesTheAnswer() {
         aiReturns("not json at all");
         assertThat(service.draftFromAnswer(USER, "Kubernetes", ANSWER).action()).isEqualTo(ANSWER);
+    }
+
+    @Test
+    void contactsPastedIntoTheAnswerNeverReachTheModel() {
+        aiReturns("{\"situation\":null,\"action\":\"Moved services\",\"result\":null}");
+
+        service.draftFromAnswer(USER, "Kubernetes",
+                ANSWER + ", write-up on https://www.linkedin.com/in/freja, mail freja@example.dk");
+
+        ArgumentCaptor<PromptComposition> sent = ArgumentCaptor.forClass(PromptComposition.class);
+        Mockito.verify(ai).generateJson(sent.capture(), any());
+        assertThat(sent.getValue().toString()).contains("k8s at netcompany")
+                .doesNotContain("linkedin").doesNotContain("freja@example.dk");
     }
 
     @Test

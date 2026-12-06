@@ -1,5 +1,6 @@
 package com.autoapplicant.usecase.matching;
 
+import com.autoapplicant.domain.document.structured.IdentityScrubber;
 import com.autoapplicant.domain.job.DanishMunicipalityCoordinates;
 import com.autoapplicant.domain.job.Job;
 import com.autoapplicant.domain.job.JobCategory;
@@ -547,7 +548,8 @@ public class MatchingService implements GetRecommendationsUseCase {
     private float[] profileEmbedding(UUID userId, String profileText) {
         Optional<ProfileEmbedding> cached = profileEmbeddingRepo.findByUserId(userId);
         if (cached.isPresent()) return cached.get().embedding();
-        float[] computed = aiProvider.embed(profileText);
+        // Embedding text goes to the provider too, so pasted links and addresses stay out.
+        float[] computed = aiProvider.embed(IdentityScrubber.GENERIC.scrub(profileText));
         try {
             profileEmbeddingRepo.save(new ProfileEmbedding(
                     null, userId, computed, aiProvider.embeddingModelName(), Instant.now()));

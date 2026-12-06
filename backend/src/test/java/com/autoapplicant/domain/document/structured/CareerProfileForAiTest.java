@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 class CareerProfileForAiTest {
 
-    /** Components whose items carry links; withoutLinks rebuilds these and nothing else. */
+    /** Components whose items carry links; forAi gets an empty list for these. */
     private static final Set<String> LINK_BEARING = Set.of(
             "experience", "projects", "education", "certifications", "customSections");
 
@@ -60,12 +60,12 @@ class CareerProfileForAiTest {
     }
 
     /**
-     * withoutLinks re-lists every component positionally, so a swapped or dropped argument would
-     * compile and quietly send the AI the wrong field. Each component gets a distinct value here
-     * and must come back as that same instance.
+     * forAi re-lists every component positionally, so a swapped or dropped argument would
+     * compile and quietly send the AI the wrong field. Each component gets a distinct value with
+     * nothing to scrub here and must come back equal to itself.
      */
     @Test
-    void without_links_keeps_every_other_component_in_place() throws Exception {
+    void for_ai_keeps_every_other_component_in_place() throws Exception {
         RecordComponent[] components = CareerProfileForAi.class.getRecordComponents();
         Object[] values = new Object[components.length];
         for (int i = 0; i < components.length; i++) {
@@ -76,17 +76,37 @@ class CareerProfileForAiTest {
                         .toArray(Class<?>[]::new));
         CareerProfileForAi original = ctor.newInstance(values);
 
-        CareerProfileForAi stripped = original.withoutLinks();
+        CareerProfileForAi stripped = original.forAi();
 
         for (RecordComponent component : components) {
             Object before = component.getAccessor().invoke(original);
             Object after = component.getAccessor().invoke(stripped);
-            if (LINK_BEARING.contains(component.getName())) {
-                assertThat(after).as(component.getName()).isEqualTo(before);
-            } else {
-                assertThat(after).as(component.getName()).isSameAs(before);
-            }
+            // Equal, not same: prose lists come back as scrubbed copies even when nothing matched.
+            assertThat(after).as(component.getName()).isEqualTo(before);
         }
+    }
+
+    /** A URL pasted into any field the user writes prose in stays out of the payload. */
+    @Test
+    void for_ai_scrubs_a_pasted_url_from_every_prose_field() {
+        String url = "https://www.linkedin.com/in/freja";
+        String prose = "Text " + url;
+        StructuredDocumentItem item = new StructuredDocumentItem("id-1", prose, prose, prose,
+                "2020", prose, List.of(prose), List.of("Kafka"), List.of(url), List.of("Java"), null);
+        List<String> skills = List.of("Node.js", "ASP.NET");
+        CareerProfileForAi original = new CareerProfileForAi(prose, prose, skills, skills,
+                List.of("Danish"), List.of("English (Fluent)"), List.of(prose), List.of(item),
+                List.of(item), List.of(item), List.of(item), List.of(prose), List.of(prose),
+                List.of("BACKEND"), prose, prose, "SENIOR", Map.of("Node.js", "Frameworks"), prose,
+                List.of(new StructuredDocumentSection("s-1", StructuredDocumentSection.TYPE_CUSTOM,
+                        prose, prose, List.of(item))));
+
+        CareerProfileForAi stripped = original.forAi();
+
+        assertThat(stripped.toString()).doesNotContain("linkedin").contains("Text");
+        assertThat(stripped.skills()).isSameAs(skills);
+        assertThat(stripped.experience().get(0).sourceId()).isEqualTo("id-1");
+        assertThat(stripped.experience().get(0).skills()).containsExactly("Java");
     }
 
     private static Object distinctValue(RecordComponent component, int index) {

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * The profile the chat's model may read: the same identity-free projection generation uses, with
- * links stripped too, since nothing the chat shows should carry a URL of hers.
+ * links and pasted contact details stripped too, since nothing the chat shows should carry them.
  */
 @Service
 public class AiCareerProfileService implements GetAiCareerProfileUseCase {
@@ -20,6 +20,6 @@ public class AiCareerProfileService implements GetAiCareerProfileUseCase {
 
     @Override
     public CareerProfileForAi getAiCareerProfile(UUID userId) {
-        return profiles.build(userId).withoutLinks();
+        return profiles.buildForAi(userId);
     }
 }

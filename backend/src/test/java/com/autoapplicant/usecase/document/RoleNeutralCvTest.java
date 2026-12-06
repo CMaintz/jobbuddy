@@ -125,7 +125,8 @@ class RoleNeutralCvTest extends PostgresIntegrationTest {
                 mock(CertificationRepositoryPort.class), skills, taxonomy,
                 mock(SpokenLanguageRepositoryPort.class), mock(ProfileStrengthRepositoryPort.class),
                 mock(CareerTargetRepositoryPort.class), mock(InterviewStoryRepositoryPort.class),
-                mock(CustomSectionRepositoryPort.class), new ObjectMapper())
+                mock(CustomSectionRepositoryPort.class), mock(DocumentOwnerLoader.class),
+                new ObjectMapper())
                 .build(userId);
     }
 
