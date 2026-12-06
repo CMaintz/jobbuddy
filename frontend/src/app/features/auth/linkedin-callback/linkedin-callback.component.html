@@ -3,9 +3,13 @@
       <div class="text-center">
         @if (error) {
           <div class="bg-red-50 text-red-700 rounded-md p-4 text-sm">{{ error | translate }}</div>
-          <a routerLink="/login" class="mt-4 text-blue-600 hover:underline text-sm block">{{ 'auth.backToLogin' | translate }}</a>
+          @if (linking) {
+            <a routerLink="/settings" [queryParams]="{ section: 'account' }" class="mt-4 text-blue-600 hover:underline text-sm block">{{ 'settings.linkedIn.backToSettings' | translate }}</a>
+          } @else {
+            <a routerLink="/login" class="mt-4 text-blue-600 hover:underline text-sm block">{{ 'auth.backToLogin' | translate }}</a>
+          }
         } @else {
-          <div class="text-gray-600">{{ 'auth.completingSignIn' | translate }}</div>
+          <div class="text-gray-600">{{ (linking ? 'settings.linkedIn.linking' : 'auth.completingSignIn') | translate }}</div>
         }
       </div>
     </div>

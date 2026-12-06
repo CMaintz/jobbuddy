@@ -49,6 +49,22 @@ public class FirebaseIdentityAdapter implements IdentityProviderPort {
     }
   }
 
+  /**
+   * An account the server created for a LinkedIn sign-in has no provider entries: it is reachable
+   * only through custom tokens. A password (set by a reset) or a Google sign-in adds one.
+   */
+  @Override
+  public boolean hasOwnSignInMethod(String uid) {
+    try {
+      return firebaseAuth.getUser(uid).getProviderData().length > 0;
+    } catch (FirebaseAuthException e) {
+      if (e.getAuthErrorCode() == AuthErrorCode.USER_NOT_FOUND) {
+        return false;
+      }
+      throw new IllegalStateException("Could not look up the Firebase account", e);
+    }
+  }
+
   @Override
   public void deleteAccount(String uid) {
     try {

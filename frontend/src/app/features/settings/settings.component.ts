@@ -17,6 +17,7 @@ import { AiUsagePanelComponent } from './ai-usage-panel.component';
 import { Section, SettingsSection, settingsSectionsFor } from './settings-sections';
 import { SkillTaxonomyPanelComponent } from './skill-taxonomy-panel.component';
 import { AiKeyPanelComponent } from './ai-key-panel.component';
+import { LinkedInLinkPanelComponent } from './linkedin-link-panel.component';
 import { CvSectionTemplatesPanelComponent } from './cv-section-templates-panel.component';
 import { ThemeService } from '../../core/theme.service';
 import { AuthService } from '../../core/auth/auth.service';
@@ -92,7 +93,7 @@ interface StyleSnapshot {
     CommonModule, FormsModule, TranslateModule, JbIconComponent, JbTopbarComponent, JbButtonComponent,
     JbToggleComponent, JbSegmentedComponent, TagInputComponent, JbModalComponent,
     DiffViewerComponent, AiUsagePanelComponent, AiKeyPanelComponent, SkillTaxonomyPanelComponent,
-    CvSectionTemplatesPanelComponent,
+    CvSectionTemplatesPanelComponent, LinkedInLinkPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.component.html'
