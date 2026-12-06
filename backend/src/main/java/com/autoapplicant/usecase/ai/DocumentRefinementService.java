@@ -67,8 +67,7 @@ public class DocumentRefinementService implements RefineDocumentUseCase {
                     request.jobDescription(), null);
 
             String user = refineUserPrompt(request, guardrails, sectionPrompt(request));
-            PromptComposition composition = new PromptComposition(
-                    refineSystemPrompt(guardrails), user, "", "", "", "", user);
+            PromptComposition composition = PromptComposition.of(refineSystemPrompt(guardrails), user);
             String refined = AiResponseParser.sanitize(aiProvider.generate(composition, AiOperations.DOCUMENT_REFINE));
 
             // Same backstops as generation: an edit can introduce a fabrication just as easily.

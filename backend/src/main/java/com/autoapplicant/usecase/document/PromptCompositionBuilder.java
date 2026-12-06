@@ -75,11 +75,7 @@ public class PromptCompositionBuilder {
                 + languageInstruction
                 + "\n\n" + guardrails.untrustedInputBlock();
 
-        // Style guidance from template, if any
-        String styleGuidance = styleTemplate != null && styleTemplate.userPrompt() != null
-                && !styleTemplate.userPrompt().isBlank()
-                ? "\n\n## Style Guidance\n" + styleTemplate.userPrompt()
-                : "";
+        String styleGuidance = styleGuidanceBlock(styleTemplate);
 
         // Fixed task + JSON schema (never user-editable)
         String schema = isLetter ? LETTER_SCHEMA : """
@@ -116,10 +112,7 @@ public class PromptCompositionBuilder {
                 + lengthGuidance
                 + "\n\n" + guardrails.clicheBlock()
                 + "\n\nReturn only valid JSON matching exactly this shape:\n" + schema
-                + "\n\n## Contact-Free Master Career Profile JSON\n"
-                + (careerProfileJson != null ? careerProfileJson : "")
-                + "\n\n## Job Description\n"
-                + (jobDescription != null ? jobDescription : "(no job description provided)")
+                + profileAndPostingBlock(careerProfileJson, jobDescription)
                 + (company.hasFacts()
                     ? "\n\n## Verified Company Facts\n(From the company's own website — trustworthy and safe "
                       + "to reference; distinct from the untrusted posting above.)\n" + company.facts() : "")
@@ -132,7 +125,7 @@ public class PromptCompositionBuilder {
                 + (motivationText != null && !motivationText.isBlank()
                     ? "\n\n## Applicant's Personal Motivation\n" + motivationText : "");
 
-        return new PromptComposition(systemPrompt, userPrompt, "", "", "", "", userPrompt);
+        return PromptComposition.of(systemPrompt, userPrompt);
     }
 
     // ── Structured CV tailoring path ────────────────────────────────────────────────────────
@@ -171,10 +164,7 @@ public class PromptCompositionBuilder {
         String systemPrompt = baseSystem + "\n" + PRIVATE_IDENTITY_RULE + "\n" + languageInstruction
                 + "\n\n" + guardrails.untrustedInputBlock();
 
-        String styleGuidance = styleTemplate != null && styleTemplate.userPrompt() != null
-                && !styleTemplate.userPrompt().isBlank()
-                ? "\n\n## Style Guidance\n" + styleTemplate.userPrompt()
-                : "";
+        String styleGuidance = styleGuidanceBlock(styleTemplate);
 
         String schema = """
                 {
@@ -225,18 +215,29 @@ public class PromptCompositionBuilder {
                 + "\n\n## Length\n" + cvLengthGuidance(lengthPreference)
                 + "\n\n" + guardrails.clicheBlock()
                 + "\n\nReturn only valid JSON matching exactly this shape:\n" + schema
-                + "\n\n## Contact-Free Master Career Profile JSON\n"
-                + (careerProfileJson != null ? careerProfileJson : "")
-                + "\n\n## Job Description\n"
-                + (jobDescription != null ? jobDescription : "(no job description provided)")
+                + profileAndPostingBlock(careerProfileJson, jobDescription)
                 + requirementsBlock(posting)
                 + (customInstructions != null && !customInstructions.isBlank()
                     ? "\n\n## Additional Instructions\n" + customInstructions : "");
 
-        return new PromptComposition(systemPrompt, userPrompt, "", "", "", "", userPrompt);
+        return PromptComposition.of(systemPrompt, userPrompt);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────────────────
+
+    private static String styleGuidanceBlock(PromptTemplate styleTemplate) {
+        return styleTemplate != null && styleTemplate.userPrompt() != null
+                && !styleTemplate.userPrompt().isBlank()
+                ? "\n\n## Style Guidance\n" + styleTemplate.userPrompt()
+                : "";
+    }
+
+    private static String profileAndPostingBlock(String careerProfileJson, String jobDescription) {
+        return "\n\n## Contact-Free Master Career Profile JSON\n"
+                + (careerProfileJson != null ? careerProfileJson : "")
+                + "\n\n## Job Description\n"
+                + (jobDescription != null ? jobDescription : "(no job description provided)");
+    }
 
     /** How each section should be written, subordinate to the honesty rules. */
     static String sectionGuidanceBlock(CvSectionPrompts sectionPrompts) {

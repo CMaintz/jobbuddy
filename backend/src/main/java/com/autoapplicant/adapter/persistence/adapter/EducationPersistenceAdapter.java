@@ -8,10 +8,9 @@ import com.autoapplicant.adapter.persistence.repository.EducationSkillJpaReposit
 import com.autoapplicant.domain.skill.SkillTaxonomy;
 import com.autoapplicant.domain.user.Education;
 import com.autoapplicant.port.out.user.EducationRepositoryPort;
+import java.util.*;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 @Component
 public class EducationPersistenceAdapter implements EducationRepositoryPort {
@@ -31,12 +30,12 @@ public class EducationPersistenceAdapter implements EducationRepositoryPort {
     @Override
     @Transactional
     public Education save(Education education) {
-        var saved = repo.save(ProfileSectionMapper.toEntity(education));
+        EducationEntity saved = repo.save(ProfileSectionMapper.toEntity(education));
         skillRepo.deleteByEducationId(saved.getId());
         List<SkillTaxonomy> skills = education.skills() != null ? education.skills() : List.of();
         for (SkillTaxonomy skill : skills) {
             if (skill.id() != null) {
-                var link = new EducationSkillEntity();
+                EducationSkillEntity link = new EducationSkillEntity();
                 link.setEducationId(saved.getId());
                 link.setTaxonomyId(skill.id());
                 skillRepo.save(link);
@@ -64,7 +63,7 @@ public class EducationPersistenceAdapter implements EducationRepositoryPort {
     private List<Education> loadWithSkills(List<EducationEntity> entities) {
         if (entities.isEmpty()) return List.of();
         Set<UUID> ids = new HashSet<>();
-        for (var e : entities) ids.add(e.getId());
+        for (EducationEntity e : entities) ids.add(e.getId());
         List<EducationSkillEntity> links = skillRepo.findByEducationIdIn(ids);
         Map<UUID, List<SkillTaxonomy>> skillsByEduId = skillLoader.resolve(
                 links,

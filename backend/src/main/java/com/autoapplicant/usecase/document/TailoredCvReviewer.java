@@ -85,7 +85,7 @@ public class TailoredCvReviewer {
                     + "the customSections array: rewrite item text under the same rules, but keep every "
                     + "section id and item sourceId, and add or remove nothing.";
 
-            PromptComposition composition = new PromptComposition(system, user, "", "", "", "", user);
+            PromptComposition composition = PromptComposition.of(system, user);
             String json = AiResponseParser.extractJsonObject(
                     AiResponseParser.sanitize(aiProvider.generateJson(composition, AiOperations.TAILORED_CV_REVIEW)).trim());
             TailoredCvContent revised = objectMapper.readValue(json, TailoredCvContent.class);

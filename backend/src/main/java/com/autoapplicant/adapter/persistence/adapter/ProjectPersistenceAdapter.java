@@ -8,10 +8,9 @@ import com.autoapplicant.adapter.persistence.repository.ProjectSkillJpaRepositor
 import com.autoapplicant.domain.skill.SkillTaxonomy;
 import com.autoapplicant.domain.user.Project;
 import com.autoapplicant.port.out.user.ProjectRepositoryPort;
+import java.util.*;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 @Component
 public class ProjectPersistenceAdapter implements ProjectRepositoryPort {
@@ -31,12 +30,12 @@ public class ProjectPersistenceAdapter implements ProjectRepositoryPort {
     @Override
     @Transactional
     public Project save(Project project) {
-        var saved = repo.save(ProfileSectionMapper.toEntity(project));
+        ProjectEntity saved = repo.save(ProfileSectionMapper.toEntity(project));
         skillRepo.deleteByProjectId(saved.getId());
         List<SkillTaxonomy> skills = project.skills() != null ? project.skills() : List.of();
         for (SkillTaxonomy skill : skills) {
             if (skill.id() != null) {
-                var link = new ProjectSkillEntity();
+                ProjectSkillEntity link = new ProjectSkillEntity();
                 link.setProjectId(saved.getId());
                 link.setTaxonomyId(skill.id());
                 skillRepo.save(link);
@@ -64,7 +63,7 @@ public class ProjectPersistenceAdapter implements ProjectRepositoryPort {
     private List<Project> loadWithSkills(List<ProjectEntity> entities) {
         if (entities.isEmpty()) return List.of();
         Set<UUID> ids = new HashSet<>();
-        for (var e : entities) ids.add(e.getId());
+        for (ProjectEntity e : entities) ids.add(e.getId());
         List<ProjectSkillEntity> links = skillRepo.findByProjectIdIn(ids);
         Map<UUID, List<SkillTaxonomy>> skillsByProjectId = skillLoader.resolve(
                 links,

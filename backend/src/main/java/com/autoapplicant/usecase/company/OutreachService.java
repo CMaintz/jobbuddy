@@ -1,18 +1,18 @@
 package com.autoapplicant.usecase.company;
 
-import com.autoapplicant.usecase.common.Values;
 import com.autoapplicant.domain.company.OutreachContact;
 import com.autoapplicant.domain.company.OutreachStatus;
 import com.autoapplicant.port.in.company.ManageOutreachUseCase;
 import com.autoapplicant.port.out.company.OutreachContactRepositoryPort;
-import org.springframework.stereotype.Service;
-
+import com.autoapplicant.usecase.common.Values;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Service;
 
 /**
  * Tracks unsolicited outreach: who was written to, through which channel, and when to come back.
@@ -62,7 +62,7 @@ public class OutreachService implements ManageOutreachUseCase {
             throw new IllegalArgumentException("A tracked outreach needs a company name");
         }
         if (companyId != null) {
-            var existing = repo.findByUserAndCompany(userId, companyId);
+            Optional<OutreachContact> existing = repo.findByUserAndCompany(userId, companyId);
             // Saving the same target twice is the same thread of contact, not a second one.
             if (existing.isPresent()) return existing.get();
         }

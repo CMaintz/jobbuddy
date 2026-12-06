@@ -149,8 +149,7 @@ public class ParseCvService implements ParseCvUseCase {
     }
 
     private String askAi(String rawCvText) {
-        PromptComposition composition = new PromptComposition(
-                SYSTEM_PROMPT, rawCvText, null, null, null, null, rawCvText);
+        PromptComposition composition = PromptComposition.of(SYSTEM_PROMPT, rawCvText);
         try {
             return aiProvider.generate(composition, AiOperations.CV_PARSE);
         } catch (RuntimeException e) {

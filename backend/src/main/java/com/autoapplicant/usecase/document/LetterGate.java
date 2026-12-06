@@ -119,7 +119,7 @@ public class LetterGate {
         String user = CHECKLIST
                 + "\n\n## Ansøgningen\n" + (letter != null ? letter : "")
                 + "\n\n## Job Description\n" + brief.postingOr("(intet opslag)");
-        return new PromptComposition(system, user, "", "", "", "", user);
+        return PromptComposition.of(system, user);
     }
 
     /** What the gate failed, with its quotes: the rewriter's work list. */

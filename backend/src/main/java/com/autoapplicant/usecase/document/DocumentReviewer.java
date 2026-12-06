@@ -112,7 +112,7 @@ public class DocumentReviewer {
 
         String system = reviewSystemPrompt(guardrails);
         String user = reviewUserPrompt(ctx, content, writingProfile, guardrails, flaggedPhrases);
-        PromptComposition composition = new PromptComposition(system, user, "", "", "", "", user);
+        PromptComposition composition = PromptComposition.of(system, user);
         return parseReviewOutcome(aiProvider.generateJson(composition, AiOperations.DOCUMENT_REVIEW));
     }
 

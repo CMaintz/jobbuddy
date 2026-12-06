@@ -91,7 +91,7 @@ public class CvAnalysisService implements AnalyzeCvUseCase {
                 GenerationGuardrails.Medium.ANALYSIS, null, jobDesc, jobCountry);
         String prompt = buildAnalysisPrompt(cvContent, jobDesc, guardrails.marketRules());
         String system = ANALYST_PERSONA + "\n\n" + guardrails.untrustedInputBlock();
-        return new PromptComposition(system, prompt, "", "", "", "", prompt);
+        return PromptComposition.of(system, prompt);
     }
 
     private static String buildAnalysisPrompt(String cvContent, String jobDescription, String marketRules) {

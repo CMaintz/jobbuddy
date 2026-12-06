@@ -88,11 +88,11 @@ public class MarketSkillGapService implements AnalyzeSkillGapsUseCase {
                 GenerationGuardrails.Medium.ANALYSIS, null, first.descriptionClean(), first.country());
         String prompt = buildPrompt(profileJson, jobs)
                 + (guardrails.marketRules().isBlank() ? "" : "\n\n" + guardrails.marketRules());
-        return new PromptComposition(
+        return PromptComposition.of(
                 "You are a career development analyst. Compare a candidate profile against real job "
                 + "postings and identify concrete skill gaps. Never flag skills the profile already covers. "
                 + "Respond with ONLY valid JSON.\n\n" + guardrails.untrustedInputBlock(),
-                prompt, "", "", "", "", prompt);
+                prompt);
     }
 
     private static SkillGapReport parseReport(JsonNode root, int jobCount) {

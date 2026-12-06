@@ -69,15 +69,7 @@ public class LinkedInProfileParseService implements ParseLinkedInProfileUseCase 
                 "  \"impliedSkills\": [{\"skill\":\"\",\"evidence\":\"\"}]\n" +
                 "}\n\nPDF content:\n" + extractedText;
 
-        PromptComposition composition = new PromptComposition(
-                systemPrompt,
-                userPrompt,
-                "",
-                "",
-                "",
-                "",
-                userPrompt
-        );
+        PromptComposition composition = PromptComposition.of(systemPrompt, userPrompt);
 
         String json = aiProvider.generate(composition, AiOperations.LINKEDIN_PARSE);
         applySkills(userId, json);

@@ -125,7 +125,7 @@ public class BatchedEnrichment {
     private String call(Map<String, Job> byId) {
         String prompt = EnrichmentPrompt.batch(List.copyOf(byId.keySet()), List.copyOf(byId.values()));
         return provider.generateJson(
-                new PromptComposition(SYSTEM, prompt, "", "", "", "", prompt), OPERATION);
+                PromptComposition.of(SYSTEM, prompt), OPERATION);
     }
 
     private void recordFailures(List<Job> failedAlone, int maxAttempts, Tally tally) {

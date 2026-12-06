@@ -99,7 +99,7 @@ public class CvLayoutBuilderService implements BuildCvLayoutUseCase {
     }
 
     private String ask(String user) {
-        return aiProvider.generateJson(new PromptComposition(SYSTEM_PROMPT, user, "", "", "", "", user),
+        return aiProvider.generateJson(PromptComposition.of(SYSTEM_PROMPT, user),
                 AiOperations.CV_LAYOUT);
     }
 
