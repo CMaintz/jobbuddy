@@ -36,9 +36,12 @@ final class CliAgentCommands {
      * {@code --skip-git-repo-check} is required because the work dir is not a git repo,
      * {@code --ignore-user-config} drops MCP servers from config.toml (auth still loads),
      * {@code --ephemeral} skips the rollout file, and {@code -} reads the prompt from stdin.
+     * {@code features.hooks=false} keeps the user's own hooks off: {@code --ignore-user-config}
+     * still loads {@code $CODEX_HOME/hooks.json} and only skips them because the trust records live
+     * in the ignored config.toml, which a Codex update could move.
      */
     static final String CODEX_DEFAULT = "codex exec --sandbox read-only --skip-git-repo-check"
-            + " --ignore-user-config --ephemeral -";
+            + " --ignore-user-config --ephemeral -c features.hooks=false -";
 
     private static final Logger log = LoggerFactory.getLogger(CliAgentCommands.class);
 

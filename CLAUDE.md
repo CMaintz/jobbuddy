@@ -334,10 +334,12 @@ AI provider selection & feature toggles (see `application.yml` `app.ai.*` / `app
 - `AI_CLI_COMMAND` - optional override of the local-agent command line (prompt on stdin). Blank
   picks a sandboxed default per provider: `claude -p --tools= --strict-mcp-config
   --no-session-persistence --setting-sources= --model <AI_CLI_MODEL>` (no tools, no MCP, no
-  transcript, none of the user's own Claude Code settings, pinned model), or for `codex` `codex exec --sandbox
-  read-only --skip-git-repo-check --ignore-user-config --ephemeral -` (Codex cannot drop its tools,
-  so its shell is read-only instead). Prompts carry crawled posting text, so an override replaces
-  those flags and must carry its own. See `CliAgentCommands`.
+  transcript, none of the user's own Claude Code settings or hooks, pinned model), or for `codex`
+  `codex exec --sandbox read-only --skip-git-repo-check --ignore-user-config --ephemeral
+  -c features.hooks=false -` (Codex cannot drop its tools, so its shell is read-only instead;
+  `features.hooks=false` keeps the user's `hooks.json` hooks off, which `--ignore-user-config`
+  alone does only because their trust records sit in the ignored config.toml). Prompts carry
+  crawled posting text, so an override replaces those flags and must carry its own. See `CliAgentCommands`.
 - `AI_CLI_MODEL` - Claude model for the default command (default `sonnet`); `AI_CLI_MODEL_LABEL`
   overrides the name in the usage log. `AI_CLI_TIMEOUT_SECONDS` limits each CLI call (default
   `120`); `AI_REQUEST_TIMEOUT_SECONDS` is the DeferredResult deadline (default `1080`: a letter's
