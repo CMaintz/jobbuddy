@@ -1,5 +1,6 @@
 package com.autoapplicant.adapter.persistence.adapter;
 
+import com.autoapplicant.adapter.persistence.entity.WorkExperienceEntity;
 import com.autoapplicant.adapter.persistence.entity.WorkExperienceSkillEntity;
 import com.autoapplicant.adapter.persistence.mapper.ProfileSectionMapper;
 import com.autoapplicant.adapter.persistence.repository.WorkExperienceJpaRepository;
@@ -7,10 +8,9 @@ import com.autoapplicant.adapter.persistence.repository.WorkExperienceSkillJpaRe
 import com.autoapplicant.domain.skill.SkillTaxonomy;
 import com.autoapplicant.domain.user.WorkExperience;
 import com.autoapplicant.port.out.user.WorkExperienceRepositoryPort;
+import java.util.*;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 @Component
 public class WorkExperiencePersistenceAdapter implements WorkExperienceRepositoryPort {
@@ -30,12 +30,12 @@ public class WorkExperiencePersistenceAdapter implements WorkExperienceRepositor
     @Override
     @Transactional
     public WorkExperience save(WorkExperience exp) {
-        var saved = repo.save(ProfileSectionMapper.toEntity(exp));
+        WorkExperienceEntity saved = repo.save(ProfileSectionMapper.toEntity(exp));
         skillRepo.deleteByWorkExperienceId(saved.getId());
         List<SkillTaxonomy> skills = exp.skills() != null ? exp.skills() : List.of();
         for (SkillTaxonomy skill : skills) {
             if (skill.id() != null) {
-                var link = new WorkExperienceSkillEntity();
+                WorkExperienceSkillEntity link = new WorkExperienceSkillEntity();
                 link.setWorkExperienceId(saved.getId());
                 link.setTaxonomyId(skill.id());
                 skillRepo.save(link);
@@ -61,10 +61,10 @@ public class WorkExperiencePersistenceAdapter implements WorkExperienceRepositor
     }
 
     private List<WorkExperience> loadWithSkills(
-            List<com.autoapplicant.adapter.persistence.entity.WorkExperienceEntity> entities) {
+            List<WorkExperienceEntity> entities) {
         if (entities.isEmpty()) return List.of();
         Set<UUID> ids = new HashSet<>();
-        for (var e : entities) ids.add(e.getId());
+        for (WorkExperienceEntity e : entities) ids.add(e.getId());
         List<WorkExperienceSkillEntity> links = skillRepo.findByWorkExperienceIdIn(ids);
         Map<UUID, List<SkillTaxonomy>> skillsByWeId = skillLoader.resolve(
                 links,
