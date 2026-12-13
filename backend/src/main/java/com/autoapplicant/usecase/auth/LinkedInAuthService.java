@@ -1,12 +1,15 @@
 package com.autoapplicant.usecase.auth;
 
 import com.autoapplicant.domain.common.AccountExistsException;
+import com.autoapplicant.domain.user.LinkedInAuthorization;
+import com.autoapplicant.domain.user.LinkedInIdentity;
 import com.autoapplicant.domain.user.Profile;
 import com.autoapplicant.domain.user.ProfilePrivateInfo;
 import com.autoapplicant.domain.user.User;
 import com.autoapplicant.domain.user.UserRole;
-import com.autoapplicant.port.in.auth.LinkedInIdentity;
+import com.autoapplicant.port.in.auth.LinkedInSignIn;
 import com.autoapplicant.port.in.auth.ResolveLinkedInUserUseCase;
+import com.autoapplicant.port.out.auth.LinkedInOAuthPort;
 import com.autoapplicant.port.out.security.IdentityProviderPort;
 import com.autoapplicant.port.out.user.ProfilePrivateInfoRepositoryPort;
 import com.autoapplicant.port.out.user.ProfileRepositoryPort;
@@ -25,16 +28,32 @@ public class LinkedInAuthService implements ResolveLinkedInUserUseCase {
   private final ProfileRepositoryPort profileRepo;
   private final ProfilePrivateInfoRepositoryPort privateInfoRepo;
   private final IdentityProviderPort identityProvider;
+  private final LinkedInOAuthPort linkedIn;
 
   public LinkedInAuthService(
       UserRepositoryPort userRepo,
       ProfileRepositoryPort profileRepo,
       ProfilePrivateInfoRepositoryPort privateInfoRepo,
-      IdentityProviderPort identityProvider) {
+      IdentityProviderPort identityProvider,
+      LinkedInOAuthPort linkedIn) {
     this.userRepo = userRepo;
     this.profileRepo = profileRepo;
     this.privateInfoRepo = privateInfoRepo;
     this.identityProvider = identityProvider;
+    this.linkedIn = linkedIn;
+  }
+
+  /**
+   * A member linked before they had a Firebase account (and whose email LinkedIn does not vouch
+   * for, so none was provisioned) still signs in, under the LinkedIn-derived uid.
+   */
+  @Override
+  public LinkedInSignIn signIn(LinkedInAuthorization authorization) {
+    LinkedInIdentity identity = linkedIn.fetchIdentity(authorization);
+    User user = resolve(identity);
+    String firebaseUid =
+        user.firebaseUid() != null ? user.firebaseUid() : identity.fallbackFirebaseUid();
+    return new LinkedInSignIn(user, firebaseUid);
   }
 
   /**

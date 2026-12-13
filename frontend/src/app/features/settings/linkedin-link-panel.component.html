@@ -1,0 +1,27 @@
+@if (available && linked() !== null) {
+<div class="flex items-center gap-4 py-3 border-b border-jb-border-faint">
+  <div class="flex-1">
+    <div class="flex items-center gap-2">
+      <span class="text-base font-medium">{{ 'settings.linkedIn.title' | translate }}</span>
+      @if (linked()) {
+        <span class="pill pill-success">{{ 'settings.linkedIn.linked' | translate }}</span>
+      }
+    </div>
+    <div class="text-xs text-jb-text-dim mt-px">
+      {{ (linked() ? 'settings.linkedIn.linkedDesc' : 'settings.linkedIn.desc') | translate }}
+    </div>
+    @if (error()) {
+      <div class="text-sm text-jb-danger mt-1" data-testid="linkedin-link-error">{{ error() | translate }}</div>
+    }
+  </div>
+  @if (linked()) {
+    <jb-button small ghost data-testid="linkedin-unlink" [disabled]="busy()" (clicked)="unlink()">
+      {{ 'settings.linkedIn.unlink' | translate }}
+    </jb-button>
+  } @else {
+    <jb-button small data-testid="linkedin-link" [disabled]="busy()" (clicked)="link()">
+      {{ 'settings.linkedIn.link' | translate }}
+    </jb-button>
+  }
+</div>
+}

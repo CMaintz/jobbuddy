@@ -1,6 +1,6 @@
-package com.autoapplicant.adapter.web.controller;
+package com.autoapplicant.adapter.security;
 
-import com.autoapplicant.port.in.auth.LinkedInIdentity;
+import com.autoapplicant.domain.user.LinkedInIdentity;
 import java.util.Map;
 
 /** Maps LinkedIn's OIDC userinfo claims onto a {@link LinkedInIdentity}. */

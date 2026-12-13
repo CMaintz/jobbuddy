@@ -12,6 +12,7 @@ import com.autoapplicant.domain.common.AccountExistsException;
 import com.google.firebase.auth.AuthErrorCode;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.UserInfo;
 import com.google.firebase.auth.UserRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -73,6 +74,25 @@ class FirebaseIdentityAdapterTest {
 
     assertThatThrownBy(() -> adapter.provisionVerifiedAccount("linkedin:s", "t@example.com", "T"))
         .isInstanceOf(AccountExistsException.class);
+  }
+
+  @Test
+  void an_account_reachable_only_by_custom_token_has_no_sign_in_method_of_its_own()
+      throws FirebaseAuthException {
+    UserRecord linkedInOnly = mock(UserRecord.class);
+    when(linkedInOnly.getProviderData()).thenReturn(new UserInfo[0]);
+    when(firebaseAuth.getUser("linkedin:s")).thenReturn(linkedInOnly);
+
+    assertThat(adapter.hasOwnSignInMethod("linkedin:s")).isFalse();
+  }
+
+  @Test
+  void a_google_account_has_a_sign_in_method_of_its_own() throws FirebaseAuthException {
+    UserRecord google = mock(UserRecord.class);
+    when(google.getProviderData()).thenReturn(new UserInfo[] {mock(UserInfo.class)});
+    when(firebaseAuth.getUser("google-uid")).thenReturn(google);
+
+    assertThat(adapter.hasOwnSignInMethod("google-uid")).isTrue();
   }
 
   private static FirebaseAuthException error(AuthErrorCode code) {

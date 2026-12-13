@@ -8,6 +8,7 @@ import com.autoapplicant.domain.common.NotFoundException;
 import com.autoapplicant.domain.document.design.CvLayoutRejectedException;
 import com.autoapplicant.domain.document.design.ResumeStyleRejectedException;
 import com.autoapplicant.domain.document.structured.LetterChangedDuringCheckException;
+import com.autoapplicant.domain.user.LinkedInLinkRefusedException;
 import com.autoapplicant.port.out.document.DocumentRendererBusyException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
@@ -40,6 +41,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccountExistsException.class)
     public ResponseEntity<ApiError> handleAccountExists(AccountExistsException ex, WebRequest req) {
         return error(HttpStatus.CONFLICT, AccountExistsException.CODE, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(LinkedInLinkRefusedException.class)
+    public ResponseEntity<ApiError> handleLinkedInLinkRefused(LinkedInLinkRefusedException ex, WebRequest req) {
+        return error(HttpStatus.CONFLICT, ex.code(), ex.getMessage(), req);
     }
 
     @ExceptionHandler(LetterChangedDuringCheckException.class)

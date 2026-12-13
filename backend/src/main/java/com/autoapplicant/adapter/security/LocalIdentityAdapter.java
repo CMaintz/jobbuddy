@@ -22,6 +22,12 @@ public class LocalIdentityAdapter implements IdentityProviderPort {
     throw new IllegalStateException("The desktop profile has no sign-in provider to create accounts in");
   }
 
+  /** The shell signs the local user in on every launch, so no link can lock them out. */
+  @Override
+  public boolean hasOwnSignInMethod(String uid) {
+    return true;
+  }
+
   @Override
   public void deleteAccount(String uid) {
     // Nothing is held outside the local database.

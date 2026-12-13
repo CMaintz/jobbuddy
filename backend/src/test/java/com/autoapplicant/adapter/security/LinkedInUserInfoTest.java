@@ -1,8 +1,8 @@
-package com.autoapplicant.adapter.web.controller;
+package com.autoapplicant.adapter.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.autoapplicant.port.in.auth.LinkedInIdentity;
+import com.autoapplicant.domain.user.LinkedInIdentity;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;

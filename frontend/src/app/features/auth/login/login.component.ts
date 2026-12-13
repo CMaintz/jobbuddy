@@ -61,8 +61,7 @@ export class LoginComponent {
   }
 
   signInWithLinkedIn(): void {
-    const redirectUri = window.location.origin + '/auth/linkedin/callback';
-    window.location.href = this.authService.buildLinkedInAuthUrl(redirectUri);
+    window.location.href = this.authService.buildLinkedInAuthUrl(this.authService.linkedInRedirectUri());
   }
 
   private friendlyError(code: string): string {

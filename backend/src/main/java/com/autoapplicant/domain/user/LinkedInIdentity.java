@@ -1,4 +1,4 @@
-package com.autoapplicant.port.in.auth;
+package com.autoapplicant.domain.user;
 
 /**
  * The identity LinkedIn's OIDC userinfo endpoint asserts for a sign-in.

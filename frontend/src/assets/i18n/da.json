@@ -1857,6 +1857,24 @@
       "structureDesc": "Hvordan dokumenter skal bygges — afsnitsrækkefølge, længde, afslutning.",
       "structurePlaceholder": "f.eks. krog → hvorfor denne virksomhed → bevis → kort afslutning; maks. én side; afslut med 'Med venlig hilsen'"
     },
+    "linkedIn": {
+      "title": "LinkedIn",
+      "desc": "Forbind din LinkedIn-konto, så du også kan logge ind med LinkedIn.",
+      "linkedDesc": "Du kan logge ind med LinkedIn.",
+      "linked": "forbundet",
+      "link": "Forbind LinkedIn",
+      "unlink": "Fjern forbindelse",
+      "linking": "Forbinder din LinkedIn-konto...",
+      "backToSettings": "Tilbage til indstillinger",
+      "error": {
+        "linkedElsewhere": "Denne LinkedIn-konto er allerede forbundet til en anden JobBuddy-konto.",
+        "anotherLinked": "En anden LinkedIn-konto er allerede forbundet. Fjern den først, og forbind så denne.",
+        "expired": "Anmodningen er ugyldig eller udløbet. Start forbindelsen til LinkedIn igen fra indstillinger.",
+        "failed": "Det lykkedes ikke at forbinde LinkedIn. Prøv igen.",
+        "onlySignInMethod": "LinkedIn er din eneste måde at logge ind på, så forbindelsen kan ikke fjernes. Opret først en adgangskode med \"Glemt adgangskode?\" på login-siden.",
+        "unlinkFailed": "Det lykkedes ikke at fjerne forbindelsen til LinkedIn. Prøv igen."
+      }
+    },
     "account": {
       "intro": "Dit login og din identitet.",
       "verified": "bekræftet",
@@ -2111,7 +2129,7 @@
       "linkedInFailed": "Login med LinkedIn mislykkedes. Prøv igen.",
       "linkedInState": "Dette login-link er ugyldigt eller udløbet. Start login med LinkedIn igen.",
       "linkedInEmailUnverified": "LinkedIn har ikke bekræftet e-mailen på din LinkedIn-konto. Bekræft din primære e-mail i LinkedIns indstillinger, og log så ind igen.",
-      "linkedInAccountExists": "Der findes allerede en konto med denne e-mail. Log ind på den måde, du plejer."
+      "linkedInAccountExists": "Der findes allerede en konto med denne e-mail. Log ind på den måde, du plejer, og forbind så LinkedIn under Indstillinger > Konto, så du kan bruge det næste gang."
     },
     "verifyEmail": {
       "title": "Bekræft din e-mail",

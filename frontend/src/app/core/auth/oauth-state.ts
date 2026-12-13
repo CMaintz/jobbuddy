@@ -11,8 +11,13 @@ export class OAuthState {
   issue(): string {
     const bytes = crypto.getRandomValues(new Uint8Array(STATE_BYTES));
     const state = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-    this.storage.setItem(this.storageKey, state);
+    this.remember(state);
     return state;
+  }
+
+  /** Remembers a state issued elsewhere (by the backend), so only this tab can finish the flow. */
+  remember(state: string): void {
+    this.storage.setItem(this.storageKey, state);
   }
 
   /**
