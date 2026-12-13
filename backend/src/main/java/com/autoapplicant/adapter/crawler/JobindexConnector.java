@@ -198,11 +198,8 @@ public class JobindexConnector extends AbstractJobSourceConnector {
 
             String rssContent;
             try {
-                rssContent = Jsoup.connect(url)
-                        .userAgent(USER_AGENT)
-                        .timeout(15000)
-                        .execute()
-                        .body();
+                rssContent = SafeJsoupFetcher.PUBLIC_ONLY
+                        .requireBody(url, c -> c.userAgent(USER_AGENT).timeout(15000));
             } catch (Exception e) {
                 log.warn("Failed to fetch Jobindex RSS {}: {}", url, e.getMessage());
                 break;
@@ -382,8 +379,8 @@ public class JobindexConnector extends AbstractJobSourceConnector {
         Map<String, StashMeta> meta = new HashMap<>();
         for (int page = 1; page <= maxPages; page++) {
             try {
-                String html = Jsoup.connect(SEARCH_PAGE + page)
-                        .userAgent(USER_AGENT).timeout(15000).execute().body();
+                String html = SafeJsoupFetcher.PUBLIC_ONLY.requireBody(
+                        SEARCH_PAGE + page, c -> c.userAgent(USER_AGENT).timeout(15000));
                 JsonNode results = parseStashResults(html);
                 if (results == null || !results.isArray() || results.isEmpty()) break;
                 for (JsonNode r : results) {

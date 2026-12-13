@@ -1,6 +1,8 @@
 package com.autoapplicant.adapter.cli.rssinspection;
 
+import com.autoapplicant.adapter.crawler.SafeJsoupFetcher;
 import java.io.IOException;
+import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
@@ -15,7 +17,7 @@ final class RssFeedClient {
     private static final String RULE = "=======================================================";
 
     Elements items(String rssUrl) throws IOException {
-        String xml = Jsoup.connect(rssUrl).userAgent(USER_AGENT).timeout(CONNECT_TIMEOUT_MS).execute().body();
+        String xml = SafeJsoupFetcher.PUBLIC_ONLY.requireBody(rssUrl, RssFeedClient::configure);
         return Jsoup.parse(xml, "", Parser.xmlParser()).select("item");
     }
 
@@ -24,7 +26,11 @@ final class RssFeedClient {
     }
 
     Element pageBody(String url) throws IOException {
-        return Jsoup.connect(url).userAgent(USER_AGENT).timeout(CONNECT_TIMEOUT_MS).get().body();
+        return SafeJsoupFetcher.PUBLIC_ONLY.requireDocument(url, RssFeedClient::configure).body();
+    }
+
+    private static Connection configure(Connection connection) {
+        return connection.userAgent(USER_AGENT).timeout(CONNECT_TIMEOUT_MS);
     }
 
     static String baseUrl(String rawUrl) {

@@ -30,6 +30,22 @@ class CornerstoneConnectorTest {
     }
 
     @Test
+    void refuses_an_api_host_on_a_private_address_since_the_bearer_token_goes_there() {
+        String home = "{\"token\":\"eyJtesttoken\",\"cloud\":\"https://10.0.0.1/api.csod.com/\"}";
+
+        assertThat(connector.jobsApiUrl(home)).isEmpty();
+    }
+
+    @Test
+    void refuses_a_public_api_host_outside_cornerstone_that_only_names_it_in_the_path() {
+        // An IP literal, so the public-address check passes without a DNS lookup.
+        String home =
+                "{\"token\":\"eyJtesttoken\",\"cloud\":\"https://203.0.114.7/x.api.csod.com/\"}";
+
+        assertThat(connector.jobsApiUrl(home)).isEmpty();
+    }
+
+    @Test
     void maps_a_requisition_to_a_tenant_scoped_record() {
         RawJobData raw = connector.toRawJobData(requisitions.get(0), "tdc", SITE_ID);
 

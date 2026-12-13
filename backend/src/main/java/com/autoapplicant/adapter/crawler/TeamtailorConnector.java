@@ -72,11 +72,8 @@ public class TeamtailorConnector extends AbstractJobSourceConnector {
 
             String rssBody;
             try {
-                rssBody = Jsoup.connect(rssUrl)
-                        .userAgent(USER_AGENT)
-                        .timeout(CONNECT_TIMEOUT_MS)
-                        .execute()
-                        .body();
+                rssBody = SafeJsoupFetcher.PUBLIC_ONLY
+                        .requireBody(rssUrl, c -> c.userAgent(USER_AGENT).timeout(CONNECT_TIMEOUT_MS));
             } catch (Exception e) {
                 log.warn("Teamtailor: failed to fetch RSS {}: {}", rssUrl, e.getMessage());
                 break;

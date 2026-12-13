@@ -39,11 +39,8 @@ public class ItJobbankConnector extends AbstractJobSourceConnector {
 
             String rssContent;
             try {
-                rssContent = Jsoup.connect(url)
-                        .userAgent(USER_AGENT)
-                        .timeout(15000)
-                        .execute()
-                        .body();
+                rssContent = SafeJsoupFetcher.PUBLIC_ONLY
+                        .requireBody(url, c -> c.userAgent(USER_AGENT).timeout(15000));
             } catch (Exception e) {
                 log.warn("Failed to fetch IT-Jobbank RSS page {}: {}", url, e.getMessage());
                 break;

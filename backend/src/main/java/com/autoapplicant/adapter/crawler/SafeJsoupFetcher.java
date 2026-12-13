@@ -65,6 +65,38 @@ public final class SafeJsoupFetcher {
         return Optional.of(response.get().parse());
     }
 
+    /**
+     * Like {@link #fetchDocument}, for callers whose failure path is an exception.
+     *
+     * @throws IOException also when {@link #fetchDocument} would be empty
+     */
+    public Document requireDocument(String url, UnaryOperator<Connection> configure)
+            throws IOException {
+        return requireSuccess(url, configure).parse();
+    }
+
+    /**
+     * The raw body of a successful fetch, for content the caller parses itself (an RSS feed
+     * needs Jsoup's XML parser, a search page is mined for embedded JSON).
+     *
+     * @throws IOException also when the URL is refused or the final status is an HTTP error
+     */
+    public String requireBody(String url, UnaryOperator<Connection> configure) throws IOException {
+        return requireSuccess(url, configure).body();
+    }
+
+    /** The status goes in the message: callers log only that, and a 403 block reads unlike a 404. */
+    private Connection.Response requireSuccess(String url, UnaryOperator<Connection> configure)
+            throws IOException {
+        Connection.Response response = fetch(url, configure).orElseThrow(
+                () -> new IOException("Refused or unresolvable redirect for " + url));
+        if (response.statusCode() >= FIRST_ERROR_STATUS) {
+            throw new IOException("HTTP " + response.statusCode() + " for " + url);
+        }
+        return response;
+    }
+
+
     /** One redirect chain, started at {@code origin}. */
     private final class Chain {
         private final URI origin;
