@@ -1,6 +1,5 @@
 package com.autoapplicant.adapter.crawler;
 
-import com.autoapplicant.port.out.crawler.CrawlConfig;
 import com.autoapplicant.port.out.crawler.JobSourceConnectorPort;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -71,7 +70,8 @@ public abstract class AbstractJobSourceConnector implements JobSourceConnectorPo
                     Thread.sleep(delay + (long) (Math.random() * 500));
                     delay = Math.min(delay * 2, 5_000);
                 }
-                var headers = new org.springframework.http.HttpHeaders();
+                org.springframework.http.HttpHeaders headers =
+                    new org.springframework.http.HttpHeaders();
                 headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
                 return restTemplate.postForObject(url,
                         new org.springframework.http.HttpEntity<>(jsonBody, headers), String.class);
