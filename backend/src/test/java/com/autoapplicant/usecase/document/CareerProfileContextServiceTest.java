@@ -31,7 +31,7 @@ class CareerProfileContextServiceTest {
         assertThat(full.projects().get(0).links())
                 .containsExactly(PROJECT_GITHUB_URL, PROJECT_LIVE_URL);
         assertThat(full.certifications().get(0).links()).containsExactly(CREDENTIAL_URL);
-        assertThat(full.withoutLinks().projects().get(0).links()).isEmpty();
-        assertThat(full.withoutLinks().certifications().get(0).links()).isEmpty();
+        assertThat(full.forAi().projects().get(0).links()).isEmpty();
+        assertThat(full.forAi().certifications().get(0).links()).isEmpty();
     }
 }

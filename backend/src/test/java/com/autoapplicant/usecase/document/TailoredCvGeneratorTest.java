@@ -1,6 +1,7 @@
 package com.autoapplicant.usecase.document;
 
 import static com.autoapplicant.usecase.document.IdentityLadenProfile.IDENTITY_VALUES;
+import static com.autoapplicant.usecase.document.IdentityLadenProfile.OWNER_SPECIFIC_VALUES;
 import static com.autoapplicant.usecase.document.IdentityLadenProfile.PROJECT_ID;
 import static com.autoapplicant.usecase.document.IdentityLadenProfile.PROJECT_NAME;
 import static com.autoapplicant.usecase.document.IdentityLadenProfile.USER_ID;
@@ -33,6 +34,11 @@ class TailoredCvGeneratorTest {
             new TailoredCvGenerator(ai, new ObjectMapper(), new PromptCompositionBuilder());
     private final CareerProfileForAi source = IdentityLadenProfile.contextService().build(USER_ID);
 
+    /**
+     * Given the raw profile, the generator still keeps out every link and pasted URL or address.
+     * The owner's phone and bare domain need the owner's records, which its caller applies (see
+     * TailoredCvAiPrivacyTest).
+     */
     @Test
     void promptSentToTheModelCarriesNoIdentityValues() {
         when(ai.generateJson(any(PromptComposition.class), anyString())).thenReturn("{}");
@@ -43,7 +49,8 @@ class TailoredCvGeneratorTest {
         verify(ai).generateJson(sent.capture(), anyString());
         String prompt = sent.getValue().toString();
         assertThat(prompt).contains(PROJECT_NAME);
-        IDENTITY_VALUES.forEach(value -> assertThat(prompt).doesNotContain(value));
+        IDENTITY_VALUES.stream().filter(value -> !OWNER_SPECIFIC_VALUES.contains(value))
+                .forEach(value -> assertThat(prompt).doesNotContain(value));
     }
 
     @Test

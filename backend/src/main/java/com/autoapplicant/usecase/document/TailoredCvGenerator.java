@@ -45,8 +45,10 @@ public class TailoredCvGenerator {
                                       PromptTemplate styleTemplate, CvTailoringGuidance guidance,
                                       List<String> outcomeLessons, String lengthPreference) {
         // Links identify the user, so the model works on a link-free copy; even the fallback below
-        // stays link-free because the reviewer pass sends it on to the AI too.
-        CareerProfileForAi payload = source.withoutLinks();
+        // stays link-free because the reviewer pass sends it on to the AI too. Callers that know
+        // the owner pass a source already scrubbed of their own URLs and phone number; this
+        // generic pass is the floor for those that do not.
+        CareerProfileForAi payload = source.forAi();
         try {
             String sourceJson = objectMapper.writeValueAsString(payload);
             String json = AiResponseParser.extractJsonObject(

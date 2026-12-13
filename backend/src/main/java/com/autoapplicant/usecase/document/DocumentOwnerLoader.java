@@ -1,5 +1,6 @@
 package com.autoapplicant.usecase.document;
 
+import com.autoapplicant.domain.document.structured.IdentityScrubber;
 import com.autoapplicant.domain.user.Profile;
 import com.autoapplicant.domain.user.ProfilePrivateInfo;
 import com.autoapplicant.domain.user.ProfileSocial;
@@ -8,6 +9,7 @@ import com.autoapplicant.port.out.user.ProfilePrivateInfoRepositoryPort;
 import com.autoapplicant.port.out.user.ProfileRepositoryPort;
 import com.autoapplicant.port.out.user.ProfileSocialRepositoryPort;
 import com.autoapplicant.port.out.user.UserRepositoryPort;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -21,7 +23,27 @@ public class DocumentOwnerLoader {
 
     /** Any of user, profile and privateInfo may be null for a half-set-up account. */
     public record DocumentOwner(User user, Profile profile, ProfilePrivateInfo privateInfo,
-                                List<ProfileSocial> socials) {}
+                                List<ProfileSocial> socials) {
+
+        /**
+         * Scrubs this owner's own social URLs, handles and phone number from free text, on top
+         * of the generic URL and email removal. Emails need no owner knowledge: every address is
+         * removed.
+         */
+        public IdentityScrubber identityScrubber() {
+            List<String> urls = new ArrayList<>();
+            List<String> handles = new ArrayList<>();
+            if (socials != null) {
+                socials.forEach(social -> {
+                    urls.add(social.url());
+                    handles.add(social.username());
+                });
+            }
+            List<String> phones = new ArrayList<>();
+            if (privateInfo != null) phones.add(privateInfo.phone());
+            return IdentityScrubber.knowing(urls, handles, phones);
+        }
+    }
 
     private final UserRepositoryPort userRepo;
     private final ProfileRepositoryPort profileRepo;

@@ -42,20 +42,33 @@ public record CareerProfileForAi(
         List<StructuredDocumentSection> customSections
 ) {
     /**
-     * The payload actually sent to the AI provider: this profile with every item link removed.
-     * The full record is still used server-side to assemble the document, which is where the
-     * links come back.
+     * The payload sent to the AI provider when the owner's own contact details are not at hand:
+     * see {@link #forAi(IdentityScrubber)} with {@link IdentityScrubber#GENERIC}.
      */
-    public CareerProfileForAi withoutLinks() {
-        return new CareerProfileForAi(headline, profile, skills, technologies, languages,
-                spokenLanguages, interests,
-                StructuredDocumentItem.withoutLinks(experience),
-                StructuredDocumentItem.withoutLinks(projects),
-                StructuredDocumentItem.withoutLinks(education),
-                StructuredDocumentItem.withoutLinks(certifications),
-                strengths, proofPoints, targetArchetypes, northStar, narrative, careerStage,
-                skillCategories, availability,
+    public CareerProfileForAi forAi() {
+        return forAi(IdentityScrubber.GENERIC);
+    }
+
+    /**
+     * The payload actually sent to the AI provider: this profile with every item link removed and
+     * the contact details {@code scrubber} recognises taken out of its prose. The full record is
+     * still used server-side to assemble the document, which is where the links come back.
+     *
+     * <p>Skill names, technologies, languages and categories pass through untouched: the
+     * assembler validates the model's choices against the source by exact name, so an altered
+     * name would silently drop the skill.
+     */
+    public CareerProfileForAi forAi(IdentityScrubber scrubber) {
+        return new CareerProfileForAi(scrubber.scrub(headline), scrubber.scrub(profile), skills,
+                technologies, languages, spokenLanguages, scrubber.scrub(interests),
+                StructuredDocumentItem.forAi(experience, scrubber),
+                StructuredDocumentItem.forAi(projects, scrubber),
+                StructuredDocumentItem.forAi(education, scrubber),
+                StructuredDocumentItem.forAi(certifications, scrubber),
+                scrubber.scrub(strengths), scrubber.scrub(proofPoints), targetArchetypes,
+                scrubber.scrub(northStar), scrubber.scrub(narrative), careerStage,
+                skillCategories, scrubber.scrub(availability),
                 customSections == null ? null
-                        : customSections.stream().map(StructuredDocumentSection::withoutLinks).toList());
+                        : customSections.stream().map(s -> s.forAi(scrubber)).toList());
     }
 }

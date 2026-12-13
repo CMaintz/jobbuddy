@@ -1,5 +1,6 @@
 package com.autoapplicant.usecase.user;
 
+import com.autoapplicant.domain.document.structured.IdentityScrubber;
 import com.autoapplicant.domain.skill.ProfileSkill;
 import com.autoapplicant.domain.user.Certification;
 import com.autoapplicant.domain.user.Profile;
@@ -103,7 +104,8 @@ public class ProfileEmbeddingUpdater {
             profileEmbeddingRepo.deleteByUserId(userId);
             return;
         }
-        float[] vector = aiProvider.embed(profileText);
+        // Embedding text goes to the provider too, so pasted links and addresses stay out.
+        float[] vector = aiProvider.embed(IdentityScrubber.GENERIC.scrub(profileText));
         profileEmbeddingRepo.save(new ProfileEmbedding(
                 null, userId, vector, aiProvider.embeddingModelName(), Instant.now()));
         log.debug("Updated profile embedding for user {}", userId);

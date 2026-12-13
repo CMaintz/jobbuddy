@@ -82,7 +82,7 @@ public class EvidenceElicitationService implements ElicitEvidenceUseCase {
 
             JsonNode root = objectMapper.readTree(AiResponseParser.extractJsonObject(
                     AiResponseParser.sanitize(aiProvider.generateJson(
-                            new PromptComposition(system, user.toString(), "", "", "", "", user.toString()),
+                            PromptComposition.of(system, user.toString()),
                             AiOperations.SKILL_EVIDENCE))));
 
             List<EvidenceGap> tailored = new ArrayList<>();
@@ -131,7 +131,9 @@ public class EvidenceElicitationService implements ElicitEvidenceUseCase {
                     useful; an invented one is not.
                     Respond with ONLY valid JSON.""";
 
-            String user = "## Skill\n" + skill + "\n\n## What the candidate wrote\n" + freeText
+            // The answer is free text like any profile field, so pasted contacts come out too.
+            String answer = careerProfileContext.scrubberFor(userId).scrub(freeText);
+            String user = "## Skill\n" + skill + "\n\n## What the candidate wrote\n" + answer
                     + """
 
                     Return only valid JSON in exactly this shape:
@@ -141,7 +143,7 @@ public class EvidenceElicitationService implements ElicitEvidenceUseCase {
 
             JsonNode root = objectMapper.readTree(AiResponseParser.extractJsonObject(
                     AiResponseParser.sanitize(aiProvider.generateJson(
-                            new PromptComposition(system, user, "", "", "", "", user),
+                            PromptComposition.of(system, user),
                             AiOperations.SKILL_EVIDENCE))));
 
             String situation = text(root, "situation");

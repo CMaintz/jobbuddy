@@ -230,7 +230,7 @@ public class CvDocumentAssembler {
                 firstPresent(item.description(), source.description()),
                 !Values.listOrEmpty(item.bullets()).isEmpty() ? item.bullets() : source.bullets(),
                 validateSubset(item.technologies(), source.technologies()),
-                // The AI never sees links (see CareerProfileForAi#withoutLinks), so any it
+                // The AI never sees links (see CareerProfileForAi#forAi), so any it
                 // returns are invented; the user's own links are re-attached from source.
                 Values.listOrEmpty(source.links()),
                 Values.listOrEmpty(source.skills()),
